@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>효자손 업무 프로그램 - 수급자 일정관리</title>
+  <style>
+    :root{
+      --mint-50: #f8fafc; --mint-100: #f1f5f9; --mint-200: #e2e8f0; --mint-300: #cbd5e1;
+      --mint-400: #94a3b8; --mint-500: #64748b; --mint-600: #475569;
+      --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+      --gray-500: #6b7280; --gray-700: #374151; --gray-900: #111827;
+      --card:#ffffff; --line:var(--mint-200); --text:var(--gray-900); --muted:var(--gray-500);
+      --mint:var(--mint-500); --mint-weak:var(--mint-100); --warn:#f59e0b; --danger:#ef4444;
+      --shadow:0 8px 20px rgba(100, 116, 139, 0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:"Pretendard",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; color:var(--text); background:#e5e7eb;}
+    .app{height:100vh; max-width:1920px; margin:0 auto; display:grid; grid-template-columns:320px 1fr; gap:16px; padding:16px;}  
+    .panel{background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden}
+
+    /* LEFT */
+    .left{display:grid; grid-template-rows:auto 1fr auto; overflow:auto; overflow-x:hidden}  
+    .box{padding:8px 10px; border-bottom:1px solid var(--line)}
+    .box:last-child{border-bottom:0}
+    .h{font-weight:700; font-size:13.5px; margin-bottom:8px}
+    .titlebar{margin:-8px -10px 8px; padding:6px 10px; background:#fafdfc; border-bottom:1px solid var(--line); font-weight:700; font-size:12.5px; color:#475569}  
+    .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:3px}  
+    .grid-3{display:grid; grid-template-columns:1fr 1fr; gap:6px} 
+    .field{display:flex; align-items:center; gap:6px; min-height:32px} 
+    .label{min-width:72px; color:var(--muted); font-size:11px}    
+    .input, select{height:28px; border:1px solid var(--line); border-radius:10px; background:#fff; padding:0 6px; font-size:11.5px; width:100%; min-width:0}    
+    .seg{display:flex; gap:6px; flex-wrap:wrap}
+    .seg button{height:26px; padding:0 6px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:11.5px; white-space:nowrap}    
+    .seg button.is{background:var(--mint-weak); color:var(--mint-600); border-color:var(--mint-300); font-weight:600}
+    .pill{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-size:12px; border:1px solid var(--mint-300); background:var(--mint-weak); color:var(--mint-600); font-weight:500} .balance-pill{background:#e8fff0;color:#065f46;border:1px solid #bfe8cf;font-weight:700} 
+    .kpis{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .kpi{padding:8px; border:1px dashed var(--line); border-radius:10px}
+    .kpi .v{font-weight:700}
+    .help{font-size:11.5px; color:#6b7280; margin-top:6px}
+
+    /* GROUPING FOR WORK/PAY */
+    .controls{display:grid; gap:10px}
+    .checks{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px} 
+    .checks .check{display:flex; align-items:center; gap:6px; height:26px; font-size:11.5px; min-width:0}
+    .inputs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px} 
+    .inputs .field{min-height:28px; min-width:0} 
+
+    /* RIGHT */
+    .right{display:grid; grid-template-rows:auto 1fr auto; min-height:0}
+    .topbar{display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-bottom:1px solid var(--line)}
+    .year{display:flex; align-items:center; gap:8px}
+    .btn{height:32px; padding:0 10px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:12px}
+    .btn.primary{background:var(--mint-500); color:#fff; border-color:transparent}
+    .months{display:flex; gap:6px; flex-wrap:wrap}
+    .chip{height:28px; padding:0 10px; border:1px solid var(--line); border-radius:999px; background:#fff; font-size:12px}
+    .chip.is{background:var(--mint-weak); color:var(--mint-600); border-color:var(--mint-300); font-weight:600}
+
+    /* CALENDAR */
+    .calendar{display:grid; grid-template-rows:auto 1fr; min-height:0}
+    .cal-head{display:grid; grid-template-columns:repeat(7,1fr); border-bottom:1px solid var(--line); background:#fafdfc}
+    .cal-head div{padding:6px 8px; font-weight:600; font-size:11.5px; color:#475569}
+    .cal-body{display:grid; grid-template-columns:repeat(7,1fr); grid-auto-rows:minmax(90px,1fr)}
+    .cell{border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:6px 8px; position:relative; cursor:pointer}
+    .cell:nth-child(7n){border-right:0}
+    .cell:hover{background:var(--mint-50)}
+    .cell.select-mode:hover{background:#fef3c7; border:2px solid var(--warn); cursor:copy}
+    .cell.has-schedule{background:#f0f9ff}
+    .date{position:absolute; top:4px; right:6px; font-size:11px; color:#64748b}
+    .slot{margin-top:16px; background:#fff; border:1px solid var(--mint-200); border-left:3px solid var(--mint-500); border-radius:8px; padding:6px 8px; font-size:11px; line-height:1.4; cursor:pointer}
+    .slot:hover{box-shadow:0 2px 4px rgba(0,0,0,0.08); border-left-width:4px; background:#fef3c7; border-color:var(--warn)}
+    .slot .row{display:flex; justify-content:space-between; gap:6px}
+    .slot .title{font-weight:700; font-size:11px}
+    .badge{display:inline-flex; align-items:center; gap:4px; height:20px; padding:0 6px; border-radius:999px; font-size:10.5px; border:1px solid var(--line)}
+    .badge.warn{background:#fff7ed; color:#92400e; border-color:#f5d7a1}
+
+    /* SUMMARY */
+    .summary{border-top:1px solid var(--line); background:#fafdfc; padding:8px 10px}
+    .sum-head{display:flex; align-items:center; gap:10px}
+    .sum-table{margin-top:8px; border:1px solid var(--line); border-radius:12px; overflow:hidden}
+    table{width:100%; border-collapse:collapse; font-size:13px}
+    thead th{background:#f7fbf9; border-bottom:1px solid var(--line); padding:10px; text-align:center; color:#475569}
+    tbody td{padding:10px; border-bottom:1px solid var(--line)}
+    tbody tr:last-child td{border-bottom:0}
+    tbody td.num{text-align:right}
+    .sticky-note{position:sticky; bottom:10px; left:0; right:0; display:flex; justify-content:flex-end; padding:0 2px}
+
+    .hcheck{position:relative; display:flex; gap:16px; align-items:center; border:1px dashed var(--line); border-radius:12px; padding:10px; background:#fff; margin-top:10px; overflow:auto}
+    .hgroup{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .hlabel{font-weight:700; color:#475569; padding:4px 10px; background:#fafdfc; border:1px solid var(--line); border-radius:999px}
+    .hitem{display:flex; align-items:center; gap:6px; font-size:12px; white-space:nowrap}
+    .hitem input[type=checkbox]{width:14px; height:14px; cursor:pointer}
+    .hitem.note{gap:8px}
+    .hitem.note span{color:#64748b; font-size:12px}
+    .hitem.note .input{width:260px; height:28px}
+
+    /* 드롭다운 메뉴 */
+    .dropdown{position:relative; display:inline-block}
+    .dropdown-menu{position:absolute; top:100%; right:0; margin-top:4px; background:#fff; border:1px solid var(--mint-200); border-radius:10px; box-shadow:0 4px 12px rgba(100,116,139,0.15); min-width:180px; z-index:1000; opacity:0; visibility:hidden; transform:translateY(-10px); transition:all 0.2s ease}
+    .dropdown-menu.show{opacity:1; visibility:visible; transform:translateY(0)}
+    .dropdown-item{display:block; width:100%; padding:8px 14px; text-align:left; border:none; background:none; font-size:12px; color:var(--gray-700); cursor:pointer; transition:background 0.15s ease}
+    .dropdown-item:first-child{border-radius:10px 10px 0 0}
+    .dropdown-item:last-child{border-radius:0 0 10px 10px}
+    .dropdown-item:hover{background:var(--mint-100); color:var(--mint-600)}
+    .dropdown-divider{height:1px; background:var(--mint-200); margin:4px 0}
+
+    @media (max-width:1500px){.app{grid-template-columns:320px 1fr}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LEFT -->
+    <aside class="panel left">
+      <div class="box">
+        <div class="titlebar">업무설정상태</div>
+        <div class="seg" role="tablist"><button class="is">배정</button><button>조회</button><button>계획</button></div>
+      </div>
+
+      <div class="box">
+        <div class="titlebar">수급자</div>
+        <div class="grid-2">
+          <div class="field"><span class="label">성명</span><input class="input" value="강금순"/></div>
+          <div class="field"><span class="label">수급자번호</span><input class="input" value="L2411068885"/></div>
+          <div class="field"><span class="label">등급</span><input class="input" value="4등급"/></div>
+          <div class="field"><span class="label">부담</span><input class="input" value="일반대상 15%"/></div>
+          <div class="field"><span class="label">주민번호</span><input class="input" value="370601-1OsvdaqJq9pU"/></div>
+          <div class="field"><span class="label">인정기간</span><input class="input" value="2025-12-03"/></div>
+        </div>
+        <div class="seg" style="margin-top:8px"><button class="is">요양보호사</button><button>간호(조무)사</button><button>전체요원</button></div>
+        <div class="kpis" style="margin-top:8px">
+          <div class="kpi"><div class="note">배정요원</div><div class="v"><input id="caregiverName" class="input" value="송경애" style="height:26px;border:0;padding:4px;font-weight:700;font-size:14px;text-align:center"/></div></div>
+          <div class="kpi"><div class="note">상태</div><div class="v">일정 배정</div></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="titlebar">요양보호사</div>
+        
+        <!-- 요양보호사 선택 -->
+        <div class="field" style="margin-bottom:10px">
+          <span class="label">선택</span>
+          <select id="caregiverSelect" class="input" style="height:32px">
+            <option value="송경애">송경애</option>
+            <option value="김민지">김민지</option>
+            <option value="박수진">박수진</option>
+            <option value="이영희">이영희</option>
+          </select>
+        </div>
+
+        <!-- 근무/급여 형태 (자동 표시) -->
+        <div style="padding:10px; background:var(--mint-50); border:1px solid var(--mint-200); border-radius:8px; margin-bottom:10px">
+          <div class="h" style="margin-bottom:6px">근무/급여 형태</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:11px">
+            <div style="display:flex; justify-content:space-between">
+              <span style="color:var(--muted)">세부</span>
+              <strong id="infoServiceType">요양</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between">
+              <span style="color:var(--muted)">단가</span>
+              <strong id="infoUnitPrice">55,350원</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between">
+              <span style="color:var(--muted)">시급</span>
+              <strong id="infoHourlyPay">39,000원</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between">
+              <span style="color:var(--muted)">가산</span>
+              <strong id="infoExtraPay">0원</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; grid-column:1/-1">
+              <span style="color:var(--muted)">특이사항</span>
+              <strong id="infoNote" style="font-size:10px">친족 해당</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 배정 섹션 -->
+        <div style="margin-bottom:10px">
+          <div class="h" style="margin-bottom:6px">배정</div>
+          <div class="inputs">
+            <label class="field"><span class="label">시작</span><input id="startTime" class="input" value="16:00"/></label>
+            <label class="field"><span class="label">종료</span><input id="endTime" class="input" value="19:00"/></label>
+            <label class="field"><span class="label">제공시간</span><input id="serviceTime" class="input" value="180분"/></label>
+            <label class="field"><span class="label">횟수(월)</span><input id="monthCount" class="input" value="18회"/></label>
+            <label class="field"><span class="label">공단급여</span><input id="publicPay" class="input" value="996,300원"/></label>
+            <label class="field"><span class="label">요원급여</span><input id="caregiverPay" class="input" value="702,000원"/></label>
+          </div>
+        </div>
+
+        <!-- 달력에 일정 추가 버튼 -->
+        <button id="addToCalendarBtn" class="btn primary" style="width:100%;height:36px;font-size:13px">📅 달력에 일정 추가 (날짜 선택 모드)</button>
+      </div>
+
+      <div class="box">
+        <div class="titlebar">정산 요약</div>
+        <div class="field" style="justify-content:space-between; align-items:center">
+          <span class="label">잔액</span>
+          <div class="balance" style="display:flex; align-items:center; gap:8px">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:#dcfce7;color:#065f46;font-weight:700">₩</span>
+            <strong style="font-size:18px;color:#065f46">374,300원</strong>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:6px">
+          <div class="kpi"><div class="note">급여한도</div><div class="v">1,370,600</div></div>
+          <div class="kpi"><div class="note">기사수액</div><div class="v">996,300</div></div>
+          <div class="kpi"><div class="note">본인부담</div><div class="v">149,440</div></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="titlebar">빠른 작업</div>
+        <div class="seg"><button class="is">등급변경</button><button>수가변경</button><button>기타비용변경</button><button>급여변경</button></div>
+      </div>
+    </aside>
+
+    <!-- RIGHT -->
+    <section class="panel right">
+      <div class="topbar">
+        <div class="year">
+          <button class="btn">총액</button>
+          <button class="btn">단가</button>
+          <button class="btn" aria-label="이전">≪</button>
+          <strong>2025</strong>
+          <button class="btn" aria-label="다음">≫</button>
+          <div class="months" style="margin-left:12px">
+            <button class="chip">1월</button><button class="chip is">2월</button><button class="chip">3월</button>
+            <button class="chip">4월</button><button class="chip">5월</button><button class="chip">6월</button>
+            <button class="chip">7월</button><button class="chip">8월</button><button class="chip">9월</button>
+            <button class="chip">10월</button><button class="chip">11월</button><button class="chip">12월</button>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="dropdown">
+            <button class="btn" id="pdfDropdownBtn">일정표(PDF) ▾</button>
+            <div class="dropdown-menu" id="pdfDropdownMenu">
+              <button class="dropdown-item" onclick="handlePdfOption('일정표')">일정표</button>
+              <button class="dropdown-item" onclick="handlePdfOption('세부일정')">세부일정</button>
+              <button class="dropdown-item" onclick="handlePdfOption('급여현황')">급여현황</button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item" onclick="handlePdfOption('급여제공기록지')">급여제공기록지</button>
+              <button class="dropdown-item" onclick="handlePdfOption('상태변화기록지')">상태변화기록지</button>
+              <button class="dropdown-item" onclick="handlePdfOption('제공대장')">제공대장</button>
+              <button class="dropdown-item" onclick="handlePdfOption('프로그램제공지')">프로그램제공지</button>
+            </div>
+          </div>
+          <button class="btn">출력</button>
+          <button class="btn primary">한달모두일괄</button>
+        </div>
+      </div>
+
+      <div class="calendar">
+        <div class="cal-head"><div>일요일</div><div>월요일</div><div>화요일</div><div>수요일</div><div>목요일</div><div>금요일</div><div>토요일</div></div>
+        <div class="cal-body">
+          <!-- Row 1 -->
+          <div class="cell"><span class="date">1</span></div>
+          <div class="cell"><span class="date">2</span></div>
+          <div class="cell has-schedule"><span class="date">3</span>
+            <div class="slot" data-schedule-id="static-1"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell"><span class="date">4</span></div>
+          <div class="cell"><span class="date">5</span><span class="badge warn">근무시작</span></div>
+          <div class="cell"><span class="date">6</span></div>
+          <div class="cell"><span class="date">7</span></div>
+
+          <!-- Row 2 -->
+          <div class="cell"><span class="date">8</span></div>
+          <div class="cell has-schedule"><span class="date">9</span>
+            <div class="slot" data-schedule-id="static-2"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">10</span>
+            <div class="slot" data-schedule-id="static-3"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">11</span>
+            <div class="slot" data-schedule-id="static-4"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">12</span>
+            <div class="slot" data-schedule-id="static-5"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell"><span class="date">13</span></div>
+          <div class="cell"><span class="date">14</span></div>
+
+          <!-- Row 3 -->
+          <div class="cell"><span class="date">15</span></div>
+          <div class="cell has-schedule"><span class="date">16</span>
+            <div class="slot" data-schedule-id="static-6"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">17</span>
+            <div class="slot" data-schedule-id="static-7"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">18</span>
+            <div class="slot" data-schedule-id="static-8"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">19</span>
+            <div class="slot" data-schedule-id="static-9"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell"><span class="date">20</span></div>
+          <div class="cell"><span class="date">21</span></div>
+
+          <!-- Row 4 -->
+          <div class="cell"><span class="date">22</span></div>
+          <div class="cell has-schedule"><span class="date">23</span>
+            <div class="slot" data-schedule-id="static-10"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">24</span>
+            <div class="slot" data-schedule-id="static-11"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">25</span>
+            <div class="slot" data-schedule-id="static-12"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell has-schedule"><span class="date">26</span>
+            <div class="slot" data-schedule-id="static-13"><div class="row"><span class="title">방문요양 180분</span><small>16:00–19:00</small></div><div class="row"><small>담당</small><small>송경애</small></div></div>
+          </div>
+          <div class="cell"><span class="date">27</span></div>
+          <div class="cell"><span class="date">28</span></div>
+
+          <!-- Row 5 -->
+          <div class="cell"><span class="date">29</span></div>
+          <div class="cell"><span class="date">30</span></div>
+          <div class="cell"><span class="date">31</span></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        </div>
+      </div>
+
+      <footer class="summary">
+        <div class="sum-head"><span class="pill" style="background:#fffbcc;color:#92400e">월별메모</span><input class="input" style="max-width:380px" placeholder="특이사항 입력"/></div>
+        <div class="sum-table" style="margin-top:10px">
+          <table>
+            <thead><tr><th>요양보호사</th><th>시작시간</th><th>종료시간</th><th>급여종류</th><th>제공시간</th><th>급여단가</th><th>제공횟수</th><th>공단급여</th><th>요원급여</th><th>클릭 ▶ 급여설정</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>송경애</td><td>16:00</td><td>19:00</td><td>방문요양</td>
+                <td class="num">180분</td><td class="num">55,350원</td><td class="num">18회</td>
+                <td class="num">996,300원</td><td class="num">702,000원</td>
+                <td class="num"><button class="btn">설정</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hcheck" aria-label="수급자 체크리스트">
+          <div class="hlabel" id="currentMonthLabel" style="position:absolute;top:8px;left:8px;background:var(--mint-500);color:#fff;border-color:var(--mint-500)">2월</div>
+          <div class="hgroup" style="margin-left:60px">
+            <div class="hlabel">사회복지사</div>
+            <label class="hitem"><input type="checkbox" data-check="social-욕구사정"/> 욕구사정/낙상평가</label>
+            <label class="hitem"><input type="checkbox" data-check="social-급여계획"/> 급여계획</label>
+            <label class="hitem"><input type="checkbox" data-check="social-모니터링"/> 모니터링</label>
+          </div>
+          <div class="hgroup">
+            <div class="hlabel">요양보호사</div>
+            <label class="hitem"><input type="checkbox" data-check="care-상태변화"/> 상태변화기록지</label>
+            <label class="hitem"><input type="checkbox" data-check="care-제공대장"/> 제공대장</label>
+            <label class="hitem"><input type="checkbox" data-check="care-수기일지"/> 수기일지</label>
+            <div class="hitem note"><span>비고</span><input class="input" id="checkNote" placeholder=""/></div>
+          </div>
+        </div>
+
+        <div class="sticky-note"><span class="pill balance-pill">잔액 374,300원</span></div>
+      </footer>
+    </section>
+  </div>
+
+<script>
+  // 월별 체크리스트 데이터 저장소
+  const checklistData = {
+    1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {},
+    7: {}, 8: {}, 9: {}, 10: {}, 11: {}, 12: {}
+  };
+  
+  let currentMonth = 2; // 현재 선택된 월 (기본값: 2월)
+
+  // 페이지 로드 시 초기화
+  (function() {
+    const monthChips = document.querySelectorAll('.chip');
+    const checkboxes = document.querySelectorAll('.hcheck input[type="checkbox"]');
+    const noteInput = document.getElementById('checkNote');
+    
+    // 월 칩 클릭 이벤트
+    monthChips.forEach((chip, index) => {
+      chip.addEventListener('click', () => {
+        // 이전 선택 해제
+        monthChips.forEach(c => c.classList.remove('is'));
+        // 현재 선택
+        chip.classList.add('is');
+        
+        // 현재 체크 상태 저장
+        saveChecklistState(currentMonth);
+        
+        // 새로운 월로 변경
+        currentMonth = index + 1;
+        
+        // 새로운 월의 체크 상태 불러오기
+        loadChecklistState(currentMonth);
+      });
+    });
+    
+    // 체크박스 변경 시 자동 저장
+    checkboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        saveChecklistState(currentMonth);
+      });
+    });
+    
+    // 비고 입력 변경 시 자동 저장
+    if (noteInput) {
+      noteInput.addEventListener('input', () => {
+        saveChecklistState(currentMonth);
+      });
+    }
+    
+    // 초기 상태 불러오기
+    loadChecklistState(currentMonth);
+  })();
+  
+  // 체크리스트 상태 저장
+  function saveChecklistState(month) {
+    const checkboxes = document.querySelectorAll('.hcheck input[type="checkbox"]');
+    const noteInput = document.getElementById('checkNote');
+    const state = {};
+    
+    checkboxes.forEach(checkbox => {
+      const key = checkbox.getAttribute('data-check');
+      if (key) {
+        state[key] = checkbox.checked;
+      }
+    });
+    
+    if (noteInput) {
+      state.note = noteInput.value;
+    }
+    
+    checklistData[month] = state;
+    console.log(`${month}월 체크리스트 저장:`, state);
+  }
+  
+  // 체크리스트 상태 불러오기
+  function loadChecklistState(month) {
+    const checkboxes = document.querySelectorAll('.hcheck input[type="checkbox"]');
+    const noteInput = document.getElementById('checkNote');
+    const monthLabel = document.getElementById('currentMonthLabel');
+    const state = checklistData[month] || {};
+    
+    checkboxes.forEach(checkbox => {
+      const key = checkbox.getAttribute('data-check');
+      if (key) {
+        checkbox.checked = state[key] || false;
+      }
+    });
+    
+    if (noteInput) {
+      noteInput.value = state.note || '';
+    }
+    
+    // 현재 월 라벨 업데이트
+    if (monthLabel) {
+      monthLabel.textContent = `${month}월`;
+    }
+    
+    console.log(`${month}월 체크리스트 불러오기:`, state);
+  }
+  
+  // 샘플 데이터 추가 (테스트용)
+  checklistData[2] = {
+    'social-욕구사정': true,
+    'social-급여계획': true,
+    'care-제공대장': true,
+    'note': '2월 정기 모니터링 완료'
+  };
+  
+  checklistData[3] = {
+    'social-모니터링': true,
+    'care-상태변화': true,
+    'care-수기일지': true,
+    'note': '3월 서류 검토 필요'
+  };
+
+  // ========== 일정 관리 기능 ==========
+  
+  // 일정 데이터 저장소 (날짜별로 일정 배열 저장)
+  const scheduleData = {};
+  
+  // 날짜 선택 모드
+  let selectMode = false;
+  
+  // 요양보호사 데이터베이스
+  const caregiverDatabase = {
+    '송경애': {
+      serviceType: '요양',
+      unitPrice: '55,350원',
+      hourlyPay: '39,000원',
+      extraPay: '0원',
+      note: '친족 해당'
+    },
+    '김민지': {
+      serviceType: '요양',
+      unitPrice: '55,350원',
+      hourlyPay: '41,000원',
+      extraPay: '0원',
+      note: '야간근무 가능'
+    },
+    '박수진': {
+      serviceType: '목욕',
+      unitPrice: '65,000원',
+      hourlyPay: '45,000원',
+      extraPay: '5,000원',
+      note: '주말근무 가능, 인지가산'
+    },
+    '이영희': {
+      serviceType: '요양',
+      unitPrice: '55,350원',
+      hourlyPay: '38,000원',
+      extraPay: '0원',
+      note: '2시간 미만 가능'
+    }
+  };
+  
+  // 요양보호사 정보 자동 채우기
+  (function() {
+    const caregiverSelect = document.getElementById('caregiverSelect');
+    const caregiverNameInput = document.getElementById('caregiverName');
+    
+    if (caregiverSelect) {
+      caregiverSelect.addEventListener('change', () => {
+        const selectedName = caregiverSelect.value;
+        const info = caregiverDatabase[selectedName];
+        
+        if (info) {
+          // 근무/급여 형태 정보 업데이트
+          document.getElementById('infoServiceType').textContent = info.serviceType;
+          document.getElementById('infoUnitPrice').textContent = info.unitPrice;
+          document.getElementById('infoHourlyPay').textContent = info.hourlyPay;
+          document.getElementById('infoExtraPay').textContent = info.extraPay;
+          document.getElementById('infoNote').textContent = info.note;
+          
+          // 상단 배정요원 이름도 동기화
+          if (caregiverNameInput) {
+            caregiverNameInput.value = selectedName;
+          }
+        }
+      });
+      
+      // 초기 로드 시 첫 번째 요양보호사 정보 표시
+      const initialName = caregiverSelect.value;
+      const initialInfo = caregiverDatabase[initialName];
+      if (initialInfo) {
+        document.getElementById('infoServiceType').textContent = initialInfo.serviceType;
+        document.getElementById('infoUnitPrice').textContent = initialInfo.unitPrice;
+        document.getElementById('infoHourlyPay').textContent = initialInfo.hourlyPay;
+        document.getElementById('infoExtraPay').textContent = initialInfo.extraPay;
+        document.getElementById('infoNote').textContent = initialInfo.note;
+      }
+    }
+  })();
+  
+  // 달력 초기화
+  (function() {
+    const cells = document.querySelectorAll('.cell');
+    
+    // 각 셀에 날짜 정보 추가
+    cells.forEach(cell => {
+      const dateSpan = cell.querySelector('.date');
+      if (dateSpan && dateSpan.textContent.trim()) {
+        const date = parseInt(dateSpan.textContent);
+        cell.setAttribute('data-date', date);
+      }
+    });
+    
+    // 달력에 일정 추가 버튼
+    const addBtn = document.getElementById('addToCalendarBtn');
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        selectMode = !selectMode;
+        
+        if (selectMode) {
+          addBtn.textContent = '✓ 날짜를 클릭하여 일정 추가 (취소하려면 다시 클릭)';
+          addBtn.style.background = 'var(--warn)';
+          addBtn.style.borderColor = 'var(--warn)';
+          cells.forEach(cell => {
+            if (cell.getAttribute('data-date')) {
+              cell.classList.add('select-mode');
+            }
+          });
+        } else {
+          addBtn.textContent = '📅 달력에 일정 추가 (날짜 선택 모드)';
+          addBtn.style.background = 'var(--mint-500)';
+          addBtn.style.borderColor = 'var(--mint-500)';
+          cells.forEach(cell => cell.classList.remove('select-mode'));
+        }
+      });
+    }
+    
+    // 달력 셀 클릭 이벤트
+    cells.forEach(cell => {
+      cell.addEventListener('click', (e) => {
+        // slot 클릭 시 삭제 기능
+        if (e.target.closest('.slot')) {
+          const slot = e.target.closest('.slot');
+          const scheduleId = slot.getAttribute('data-schedule-id');
+          if (scheduleId && confirm('이 일정을 삭제하시겠습니까?')) {
+            slot.remove();
+            // 일정 데이터에서도 제거
+            const date = cell.getAttribute('data-date');
+            if (scheduleData[date]) {
+              scheduleData[date] = scheduleData[date].filter(s => s.id !== scheduleId);
+            }
+            // 일정이 없으면 배경색 제거
+            if (!cell.querySelector('.slot')) {
+              cell.classList.remove('has-schedule');
+            }
+          }
+          return;
+        }
+        
+        // 날짜 선택 모드일 때만 일정 추가
+        if (selectMode) {
+          const date = cell.getAttribute('data-date');
+          if (date) {
+            addScheduleToDate(cell, date);
+          }
+        }
+      });
+    });
+  })();
+  
+  // 날짜에 일정 추가
+  function addScheduleToDate(cell, date) {
+    // 왼쪽 설정값 가져오기
+    const caregiverSelect = document.getElementById('caregiverSelect');
+    const caregiver = caregiverSelect ? caregiverSelect.value : '미지정';
+    const serviceType = document.getElementById('infoServiceType').textContent || '요양';
+    const startTime = document.getElementById('startTime').value || '00:00';
+    const endTime = document.getElementById('endTime').value || '00:00';
+    const serviceTime = document.getElementById('serviceTime').value || '0분';
+    const unitPrice = document.getElementById('infoUnitPrice').textContent || '0원';
+    const publicPay = document.getElementById('publicPay').value || '0원';
+    const caregiverPay = document.getElementById('caregiverPay').value || '0원';
+    
+    // 고유 ID 생성
+    const scheduleId = `schedule-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    
+    // 일정 데이터 생성
+    const schedule = {
+      id: scheduleId,
+      date: date,
+      caregiver: caregiver,
+      serviceType: serviceType,
+      startTime: startTime,
+      endTime: endTime,
+      serviceTime: serviceTime,
+      unitPrice: unitPrice,
+      publicPay: publicPay,
+      caregiverPay: caregiverPay
+    };
+    
+    // 데이터 저장
+    if (!scheduleData[date]) {
+      scheduleData[date] = [];
+    }
+    scheduleData[date].push(schedule);
+    
+    // 화면에 일정 표시
+    renderSchedule(cell, schedule);
+    
+    // 셀에 일정 있음 표시
+    cell.classList.add('has-schedule');
+    
+    console.log(`${date}일 일정 추가:`, schedule);
+  }
+  
+  // 일정 화면에 렌더링
+  function renderSchedule(cell, schedule) {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.setAttribute('data-schedule-id', schedule.id);
+    
+    let slotHTML = `
+      <div class="row">
+        <span class="title">방문${schedule.serviceType} ${schedule.serviceTime}</span>
+        <small>${schedule.startTime}–${schedule.endTime}</small>
+      </div>
+      <div class="row">
+        <small>담당</small>
+        <small>${schedule.caregiver}</small>
+      </div>
+    `;
+    
+    slot.innerHTML = slotHTML;
+    
+    // 날짜 요소 다음에 추가
+    const dateSpan = cell.querySelector('.date');
+    if (dateSpan) {
+      dateSpan.insertAdjacentElement('afterend', slot);
+    } else {
+      cell.appendChild(slot);
+    }
+  }
+
+  // ===== 드롭다운 메뉴 기능 =====
+  const pdfDropdownBtn = document.getElementById('pdfDropdownBtn');
+  const pdfDropdownMenu = document.getElementById('pdfDropdownMenu');
+
+  // 드롭다운 토글
+  pdfDropdownBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    pdfDropdownMenu.classList.toggle('show');
+  });
+
+  // 문서 클릭 시 드롭다운 닫기
+  document.addEventListener('click', function(e) {
+    if (!pdfDropdownBtn.contains(e.target) && !pdfDropdownMenu.contains(e.target)) {
+      pdfDropdownMenu.classList.remove('show');
+    }
+  });
+
+  // PDF 옵션 선택 핸들러
+  function handlePdfOption(optionName) {
+    console.log(`PDF 옵션 선택: ${optionName}`);
+    alert(`${optionName} PDF를 생성합니다.`);
+    pdfDropdownMenu.classList.remove('show');
+    // 여기에 실제 PDF 생성 로직을 추가할 수 있습니다
+  }
+</script>
+</body>
+</html>
+

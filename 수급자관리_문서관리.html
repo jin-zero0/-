@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수급자 문서관리 - 효자손실버케어센터</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #ffeef0;
+    }
+    .app-shell {
+      max-width: 1600px;
+      margin: 0 auto;
+      background: #fff7f8;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+      border: 1px solid #ffd6dd;
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    /* TOP FILTER BAR */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid #ffd6dd;
+    }
+    .select-sm,
+    .input-search {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid #ffc0c8;
+      background: #fff;
+      font-size: 13px;
+      color: #444;
+      outline: none;
+    }
+    .input-search {
+      flex: 1;
+    }
+    .btn-primary {
+      height: 36px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: none;
+      background: #ff6674;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: #ff4c61;
+    }
+    .top-right-buttons {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+    .btn-outline {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid #ff9ea9;
+      background: #fff7f8;
+      font-size: 12px;
+      color: #ff4c61;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline:hover {
+      background: #ffeef1;
+    }
+    .btn-outline.secondary {
+      color: #555;
+      border-color: #ffccd3;
+    }
+    .btn-outline.secondary:hover {
+      background: #fff;
+    }
+    /* MAIN LAYOUT */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+    }
+    /* LEFT: BENEFICIARY LIST */
+    .panel-left {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid #ffd6dd;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-left-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+    .panel-left-header span.sub {
+      font-size: 11px;
+      color: #ff7b8a;
+    }
+    .filter-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #ffe5ea;
+      color: #ff4c61;
+      border: 1px solid #ffbdc9;
+    }
+    .beneficiary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 700px;
+      overflow-y: auto;
+    }
+    .beneficiary-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      background: #fff7f8;
+      border: 1px solid #ffe0e6;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .beneficiary-card:hover {
+      background: #ffeef1;
+    }
+    .beneficiary-card.active {
+      border-color: #ff6b7a;
+      background: #ffeef1;
+      box-shadow: 0 0 0 1px rgba(255,107,122,0.4);
+    }
+    .beneficiary-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+    }
+    .badge-grade {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #ff9ea9;
+      font-size: 11px;
+      color: #ff4c61;
+      font-weight: 600;
+    }
+    .beneficiary-meta {
+      font-size: 11px;
+      color: #777;
+    }
+    .beneficiary-room {
+      font-size: 10px;
+      color: #999;
+      margin-top: 2px;
+    }
+    /* RIGHT: TABS + DOCUMENT TABLE */
+    .panel-right {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid #ffd6dd;
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid #ffe1e6;
+      padding-bottom: 6px;
+    }
+    .tab-btn {
+      min-width: 100px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #ffecef;
+      color: #ff6b7a;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover {
+      background: #ffe5ea;
+    }
+    .tab-btn.active {
+      background: #ff6b7a;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(255,107,122,0.35);
+    }
+    .doc-toolbar {
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .doc-toolbar-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+    }
+    .doc-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-soft {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #ffe3e8;
+      font-size: 12px;
+      color: #ff4c61;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-soft:hover {
+      background: #ffd5dc;
+    }
+    .btn-soft.outline {
+      background: #fff;
+      border: 1px solid #ffd0d9;
+      color: #444;
+    }
+    .btn-soft.outline:hover {
+      background: #fff8f9;
+    }
+    .btn-folder {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #ffce61;
+      font-size: 12px;
+      color: #8a4a00;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-folder:hover {
+      background: #ffc34a;
+    }
+    .btn-folder-icon {
+      width: 16px;
+      height: 12px;
+      border-radius: 3px 3px 1px 1px;
+      background: #ffdf86;
+      border: 1px solid rgba(0,0,0,0.08);
+      position: relative;
+    }
+    .btn-folder-icon::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 10px;
+      height: 4px;
+      border-radius: 3px 3px 0 0;
+      background: #ffdf86;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-bottom: none;
+    }
+    /* DOCUMENT TABLE */
+    .doc-table-wrapper {
+      margin-top: 10px;
+      border-radius: 16px;
+      border: 1px solid #ffe1e6;
+      overflow: hidden;
+      background: #fffdfd;
+    }
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .doc-table thead {
+      background: #fff3f5;
+    }
+    .doc-table th,
+    .doc-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #ffe5ea;
+    }
+    .doc-table th {
+      text-align: left;
+      font-weight: 600;
+      color: #555;
+    }
+    .doc-table th.center,
+    .doc-table td.center {
+      text-align: center;
+    }
+    .doc-row:nth-child(even) td {
+      background: #fffafa;
+    }
+    .doc-row:hover td {
+      background: #fff8f9;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff3e0;
+      color: #ff8a3d;
+      font-size: 11px;
+      border: 1px solid #ffd3a2;
+      font-weight: 500;
+    }
+    .status-badge.registered {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border-color: #a5d6a7;
+    }
+    .file-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .file-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #ffccd6;
+      background: #fff8f9;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .file-btn:hover {
+      background: #ffeef1;
+      border-color: #ffb3c1;
+    }
+    .file-label {
+      font-size: 11px;
+      color: #888;
+    }
+    .file-label.has-file {
+      color: #2e7d32;
+      font-weight: 500;
+    }
+    .action-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .action-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #ffd0d9;
+      background: #fff;
+      font-size: 11px;
+      cursor: pointer;
+      color: #555;
+      transition: all 0.2s;
+    }
+    .action-btn:hover {
+      background: #ffecef;
+      border-color: #ffb3c1;
+    }
+    .col-check {
+      width: 38px;
+    }
+    .checkbox {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid #ffccd6;
+      appearance: none;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+    }
+    .checkbox:checked {
+      background: #ff6674;
+      border-color: #ff6674;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.9) inset;
+    }
+    .checkbox:checked::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 4px;
+      height: 8px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+    }
+    /* FOOTER BUTTONS */
+    .footer-bar {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn-footer {
+      min-width: 80px;
+      height: 38px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #ffccd6;
+      background: #fff;
+      color: #555;
+      transition: all 0.2s;
+    }
+    .btn-footer:hover {
+      background: #fff8f9;
+    }
+    .btn-footer.save {
+      background: #ff6674;
+      border-color: #ff6674;
+      color: #fff;
+    }
+    .btn-footer.save:hover {
+      background: #ff4c61;
+    }
+    @media (max-width: 1200px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP FILTER BAR -->
+    <div class="top-bar">
+      <select class="select-sm">
+        <option>재가</option>
+        <option>시설</option>
+        <option>전체</option>
+      </select>
+      <select class="select-sm">
+        <option>전체등급</option>
+        <option>1등급</option>
+        <option>2등급</option>
+        <option>3등급</option>
+        <option>4등급</option>
+        <option>5등급</option>
+      </select>
+      <input class="input-search" type="text" placeholder="검색 (이름/연락처/주민번호/호실)" />
+      <button class="btn-primary">검색</button>
+      <div class="top-right-buttons">
+        <button class="btn-outline">신규등록</button>
+        <button class="btn-outline secondary">엑셀</button>
+        <button class="btn-outline secondary">급여제공기록지</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-layout">
+      <!-- LEFT PANEL: BENEFICIARY LIST -->
+      <aside class="panel-left">
+        <div class="panel-left-header">
+          <div>
+            수급자 목록 총 <strong>87명</strong>
+            <span class="sub">정렬 · 필터</span>
+          </div>
+          <span class="filter-badge">재가</span>
+        </div>
+        <div class="beneficiary-list">
+          <div class="beneficiary-card active">
+            <div class="beneficiary-name-row">
+              <span>강금순</span>
+              <span class="badge-grade">1등급</span>
+            </div>
+            <div class="beneficiary-meta">생년월일 <strong>1937.06.10</strong></div>
+            <div class="beneficiary-room">A동 101호 · 담당: 김미영</div>
+          </div>
+          <div class="beneficiary-card">
+            <div class="beneficiary-name-row">
+              <span>김방주</span>
+              <span class="badge-grade">2등급</span>
+            </div>
+            <div class="beneficiary-meta">생년월일 <strong>1951.10.22</strong></div>
+            <div class="beneficiary-room">A동 102호 · 담당: 김미영</div>
+          </div>
+          <div class="beneficiary-card">
+            <div class="beneficiary-name-row">
+              <span>김명용</span>
+              <span class="badge-grade">1등급</span>
+            </div>
+            <div class="beneficiary-meta">생년월일 <strong>1942.12.25</strong></div>
+            <div class="beneficiary-room">A동 103호 · 담당: 박수진</div>
+          </div>
+          <div class="beneficiary-card">
+            <div class="beneficiary-name-row">
+              <span>김예승</span>
+              <span class="badge-grade">3등급</span>
+            </div>
+            <div class="beneficiary-meta">생년월일 <strong>1940.09.28</strong></div>
+            <div class="beneficiary-room">A동 104호 · 담당: 박수진</div>
+          </div>
+          <div class="beneficiary-card">
+            <div class="beneficiary-name-row">
+              <span>김일경</span>
+              <span class="badge-grade">2등급</span>
+            </div>
+            <div class="beneficiary-meta">생년월일 <strong>1940.09.28</strong></div>
+            <div class="beneficiary-room">A동 105호 · 담당: 이정화</div>
+          </div>
+          <div class="beneficiary-card">
+            <div class="beneficiary-name-row">
+              <span>김춘숙</span>
+              <span class="badge-grade">1등급</span>
+            </div>
+            <div class="beneficiary-meta">생년월일 <strong>1956.03.03</strong></div>
+            <div class="beneficiary-room">A동 201호 · 담당: 이정화</div>
+          </div>
+          <div class="beneficiary-card">
+            <div class="beneficiary-name-row">
+              <span>박상자</span>
+              <span class="badge-grade">2등급</span>
+            </div>
+            <div class="beneficiary-meta">생년월일 <strong>1938.10.20</strong></div>
+            <div class="beneficiary-room">A동 202호 · 담당: 최영희</div>
+          </div>
+          <div class="beneficiary-card">
+            <div class="beneficiary-name-row">
+              <span>노미애</span>
+              <span class="badge-grade">1등급</span>
+            </div>
+            <div class="beneficiary-meta">생년월일 <strong>1940.09.05</strong></div>
+            <div class="beneficiary-room">A동 203호 · 담당: 최영희</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL: DOCUMENT MANAGEMENT -->
+      <section class="panel-right">
+        <!-- Tabs -->
+        <div class="tab-row">
+          <button class="tab-btn">기본정보</button>
+          <button class="tab-btn active">문서관리</button>
+          <button class="tab-btn">급여이력</button>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="doc-toolbar">
+          <div class="doc-toolbar-title">문서관리 - 강금순</div>
+          <div class="doc-toolbar-actions">
+            <button class="btn-soft">일괄 업로드</button>
+            <button class="btn-soft outline">선택 인쇄</button>
+            <button class="btn-soft outline">선택 다운로드</button>
+            <button class="btn-folder">
+              <span class="btn-folder-icon"></span>
+              수급자폴더
+            </button>
+          </div>
+        </div>
+
+        <!-- Document Table -->
+        <div class="doc-table-wrapper">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th class="col-check center"><input type="checkbox" class="checkbox" /></th>
+                <th>문서종류</th>
+                <th class="center">상태</th>
+                <th class="center">파일</th>
+                <th class="center">작업</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Row 1 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>장기요양인정서</td>
+                <td class="center"><span class="status-badge registered">등록완료</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 변경</button>
+                    <span class="file-label has-file">장기요양인정서_강금순.pdf</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 2 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>#표준장기이용계획서</td>
+                <td class="center"><span class="status-badge registered">등록완료</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 변경</button>
+                    <span class="file-label has-file">이용계획서_강금순.pdf</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 3 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>복지용구확인서</td>
+                <td class="center"><span class="status-badge">미등록</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 선택</button>
+                    <span class="file-label">선택된 파일 없음</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 4 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>입소이용의뢰서</td>
+                <td class="center"><span class="status-badge registered">등록완료</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 변경</button>
+                    <span class="file-label has-file">의뢰서_강금순_20250110.pdf</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 5 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>급여제공계획서</td>
+                <td class="center"><span class="status-badge registered">등록완료</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 변경</button>
+                    <span class="file-label has-file">급여계획서_202503.pdf</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 6 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>급여제공변경동의서</td>
+                <td class="center"><span class="status-badge">미등록</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 선택</button>
+                    <span class="file-label">선택된 파일 없음</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 7 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>급여제공계약서</td>
+                <td class="center"><span class="status-badge registered">등록완료</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 변경</button>
+                    <span class="file-label has-file">계약서_강금순_202501.pdf</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 8 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>개인정보동의서</td>
+                <td class="center"><span class="status-badge registered">등록완료</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 변경</button>
+                    <span class="file-label has-file">개인정보동의서_강금순.pdf</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 9 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>의사소견서</td>
+                <td class="center"><span class="status-badge">미등록</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 선택</button>
+                    <span class="file-label">선택된 파일 없음</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Row 10 -->
+              <tr class="doc-row">
+                <td class="center"><input type="checkbox" class="checkbox" /></td>
+                <td>건강진단서</td>
+                <td class="center"><span class="status-badge registered">등록완료</span></td>
+                <td class="center">
+                  <div class="file-input-wrap">
+                    <button class="file-btn">파일 변경</button>
+                    <span class="file-label has-file">건강진단서_202501.pdf</span>
+                  </div>
+                </td>
+                <td class="center">
+                  <div class="action-group">
+                    <button class="action-btn">보기</button>
+                    <button class="action-btn">인쇄</button>
+                    <button class="action-btn">다운로드</button>
+                    <button class="action-btn">삭제</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Footer buttons -->
+        <div class="footer-bar">
+          <button class="btn-footer">취소</button>
+          <button class="btn-footer save">저장</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
+
+

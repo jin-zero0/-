@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>수급자관리 · 문서관리</title>
+  <style>
+    :root{
+      --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+      --gray-400: #9ca3af; --gray-500: #6b7280; --gray-600: #475569; --gray-700: #374151; 
+      --gray-800: #1f2937; --gray-900: #111827;
+      --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0; --slate-300: #cbd5e1;
+      --slate-400: #94a3b8; --slate-500: #64748b; --slate-600: #475569;
+      --bg-start:var(--gray-200); --bg-end:var(--gray-50); --card:#ffffff; --line:var(--gray-200);
+      --text:var(--gray-900); --muted:var(--gray-500);
+      --primary:var(--slate-500); --primary-hover:var(--slate-600); --primary-weak:var(--slate-100); --tab:var(--gray-50);
+      --shadow:0 4px 12px rgba(148, 163, 184, 0.12);
+      --radius:14px; --radius-lg:16px; --radius-xl:20px; --label-w: 150px; --gap: 14px; --panel-x: 24px; --cell-x:16px; --cell-y:12px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; color:var(--text); font:15px/1.5 "Pretendard",system-ui,-apple-system,Segoe UI,Roboto,Noto Sans KR,sans-serif;
+      background:#e5e7eb; padding:16px;}
+
+    .wrap{width:100%; max-width:1980px; margin:0 auto; background:#ffffff; box-shadow:var(--shadow); border-radius:24px; overflow:hidden; padding:16px;}
+
+    .toolbar{display:flex; align-items:center; gap:10px; padding:12px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); margin-bottom:14px}
+    .toolbar .spacer{flex:1}
+    .toolbar select,.toolbar input[type="text"]{height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; background:#fff; font-size:14px}
+    .btn{height:38px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600; transition:all 0.2s ease}
+    .btn:hover:not(:disabled){filter:brightness(0.95)}
+    .btn:disabled{opacity:0.4; cursor:not-allowed; background:var(--gray-100); color:var(--gray-400)}
+    .btn.primary{background:var(--primary); color:#fff; border-color:transparent}
+    .btn.primary:hover:not(:disabled){background:var(--primary-hover)}
+    .btn.ghost{background:var(--primary-weak); color:var(--slate-600); border-color:var(--slate-200)}
+    .btn.flat{background:#fff}
+    .btn.sm{height:30px; padding:0 12px; border-radius:6px; font-size:12px; line-height:1}
+
+    .page{min-height:100vh; display:flex; flex-direction:column}
+    .grid{display:grid; grid-template-columns: 300px 1fr; gap:14px; flex:1; min-height:500px; align-items:start}
+
+    /* 좌측 */
+    .list-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; max-height:calc(100vh - 180px)}
+    .list-head{display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line); background:var(--primary-weak)}
+    .list-title{font-weight:700; font-size:14px}
+    .list-title .help{font-weight:400; color:var(--gray-500); margin-left:8px}
+    .list-head .help{font-size:12px; color:var(--gray-500); cursor:pointer}
+    .list-head .help:hover{color:var(--slate-600)}
+    .table-wrap{flex:1; overflow-y:auto; overflow-x:hidden}
+    .list2{display:block}
+    .li{padding:12px 14px; border-bottom:1px solid var(--line); cursor:pointer; transition:background 0.15s ease}
+    .li:hover{background:var(--gray-50)}
+    .li.active{background:var(--slate-100); border-left:3px solid var(--slate-500)}
+    .li .top{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+    .li .no{font-size:12px; background:var(--gray-50); padding:2px 6px; border-radius:6px; border:1px solid var(--line); min-width:28px; text-align:center}
+    .li.active .no{background:var(--slate-500); color:#fff; border-color:var(--slate-500)}
+    .li .name{font-weight:700; font-size:14px; flex:1}
+    .li.active .name{color:var(--slate-700)}
+    .grade-badge{font-size:11px; border:1px solid var(--slate-300); padding:3px 8px; border-radius:999px; background:var(--slate-200); color:var(--slate-700); font-weight:600}
+    .li.active .grade-badge{background:var(--slate-500); color:#fff; border-color:var(--slate-500)}
+    .pill{font-size:12px; border:1px solid var(--slate-200); padding:2px 8px; border-radius:999px; background:var(--slate-100); color:var(--slate-600); font-weight:500}
+    .li .right{margin-left:auto}
+    .li .bot{font-size:12px; display:flex; gap:12px; margin-top:5px}
+    .kv{display:inline-flex; gap:4px; align-items:baseline}
+    .kv .k{color:#64748b; font-size:11px}
+    .kv .v{color:#0f172a; font-weight:600; font-size:12px}
+
+    /* 우측 */
+    .detail{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:0; display:flex; flex-direction:column; min-height:0; max-height:calc(100vh - 180px)}
+    .tabs{display:flex; gap:8px; padding:12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:5}
+    .tab{padding:9px 16px; border:1px solid var(--line); border-radius:999px; background:var(--tab); color:#334155; cursor:pointer; user-select:none; font-size:14px; font-weight:600}
+    .tab.active{background:var(--primary); color:#fff; border-color:transparent}
+    .panel{padding:16px var(--panel-x); flex:1; overflow-y:auto; overflow-x:hidden}
+
+    .section{border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 auto 16px auto; background:#fff; width:100%}
+    .section h3{margin:0; font-size:15px; font-weight:700}
+
+    /* 제목 + 어르신폴더 버튼 라인 */
+    .titlebar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 16px}
+    .folder-btn{display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:12px; border:1px solid #e8e3b5; background:#fff8c7; cursor:pointer; font-weight:700; color:#5b4b00; box-shadow:inset 0 -1px 0 rgba(0,0,0,.05)}
+    .folder-btn:hover{filter:brightness(0.98)}
+    .folder-icon{position:relative; width:28px; height:20px; border:1px solid #e2cf79; background:linear-gradient(180deg,#ffe27a,#ffd35a); border-radius:4px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+    .folder-icon:before{content:""; position:absolute; left:2px; top:-6px; width:14px; height:8px; border:1px solid #e2cf79; border-bottom:none; background:linear-gradient(180deg,#ffeaa3,#ffd86f); border-radius:4px 4px 0 0}
+    .folder-btn .txt{letter-spacing:.2px}
+    @media (max-width: 980px){ .folder-btn{padding:6px 10px} .folder-icon{transform:scale(.9)} }
+
+    /* 문서관리 제목 섹션 */
+    .doc-title-section{
+      margin:0 0 14px 0; 
+      padding:0;
+    }
+    .doc-title-wrapper{
+      display:flex; 
+      align-items:center; 
+      gap:10px; 
+      padding:10px 16px; 
+      background:linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+      border-radius:10px; 
+      border:1px solid #cbd5e1;
+      box-shadow:0 2px 6px rgba(100, 116, 139, 0.08), inset 0 1px 0 rgba(255,255,255,0.5);
+      position:relative;
+      overflow:hidden;
+    }
+    .doc-title-wrapper::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:2px;
+      background:linear-gradient(90deg, var(--slate-400), var(--slate-600), var(--slate-400));
+    }
+    .doc-title-icon{
+      font-size:20px; 
+      line-height:1;
+      filter:drop-shadow(0 1px 2px rgba(0,0,0,0.1));
+    }
+    .doc-main-title{
+      margin:0; 
+      display:flex; 
+      align-items:baseline;
+      gap:8px;
+      flex:1;
+    }
+    .doc-main-title .recipient-name{
+      font-size:16px; 
+      font-weight:700; 
+      color:var(--slate-700);
+      letter-spacing:-0.3px;
+      text-shadow:0 1px 1px rgba(0,0,0,0.03);
+    }
+    .doc-main-title .title-text{
+      font-size:13px; 
+      font-weight:600; 
+      color:var(--slate-500);
+      letter-spacing:0.2px;
+    }
+
+
+    /* 문서관리 테이블 */
+    .doc-toolbar{display:flex; gap:8px; justify-content:flex-end; margin-bottom:10px; flex-wrap:wrap}
+
+    .doc-table{width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed}
+    .doc-table th, .doc-table td{padding:8px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; height:48px; line-height:1.4} 
+    .doc-table thead th{position:sticky; top:0; background:var(--gray-50); z-index:2; font-weight:700; color:var(--gray-700); border-bottom:2px solid var(--gray-300); height:46px}
+    .doc-table tbody tr{transition:background 0.15s ease}
+    .doc-table tbody tr:hover{background:var(--gray-50)}
+    .doc-table tbody tr:nth-child(even){background:#fafbfc}
+    .doc-table tbody tr:nth-child(even):hover{background:var(--gray-50)}
+
+    /* 표 내부 세로 구분선 및 첫 열 정렬 */
+    .doc-table td+td, .doc-table th+th{border-left:1px solid var(--line)}
+    .doc-table thead th:first-child, .doc-table tbody td:first-child{text-align:center; width:50px}
+
+    /* 체크박스 스타일 */
+    .doc-table input[type="checkbox"]{width:16px; height:16px; cursor:pointer; accent-color:var(--slate-500); margin:0}
+    
+    /* 파일 입력 스타일 */
+    .file-input{
+      font-size:12px; 
+      padding:0; 
+      border:1px solid var(--line); 
+      border-radius:8px; 
+      cursor:pointer; 
+      height:32px; 
+      width:100%; 
+      max-width:280px; 
+      display:inline-flex;
+      align-items:center;
+      vertical-align:middle; 
+      box-sizing:border-box;
+      background:#fff;
+      line-height:32px;
+    }
+    .file-input::-webkit-file-upload-button{
+      padding:0 14px; 
+      border:none; 
+      border-right:1px solid var(--line);
+      border-radius:6px 0 0 6px; 
+      background:var(--slate-100);
+      cursor:pointer; 
+      font-size:12px; 
+      font-weight:600; 
+      margin:0;
+      height:30px;
+      color:var(--slate-700); 
+      vertical-align:middle;
+      line-height:30px;
+    }
+    .file-input::-webkit-file-upload-button:hover{background:var(--slate-200)}
+    .file-cell{vertical-align:middle; padding:8px 12px !important}
+    
+    /* 파일명 표시 */
+    .file-info{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--gray-700); line-height:1.3}
+    .file-name{font-weight:500; color:var(--slate-600)}
+    .file-size{font-size:10px; color:var(--gray-500)}
+
+    .doc-name{font-weight:700; font-size:13px; line-height:1.3}
+    .doc-badge{display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border:1px solid var(--line); border-radius:999px; font-size:11px; line-height:1; font-weight:600; height:22px}
+    .doc-badge.ok{background:#dcfce7; color:#166534; border-color:#86efac}
+    .doc-badge.miss{background:#fee2e2; color:#991b1b; border-color:#fca5a5}
+
+    .sticky-right{position:sticky; right:0; background:#fff; box-shadow:-1px 0 0 var(--line); min-width:380px}
+    .doc-actions{display:flex; gap:4px; align-items:center; justify-content:flex-end}
+
+    .actions{display:flex; justify-content:flex-end; gap:10px; padding:12px var(--panel-x); border-top:1px solid var(--line); background:#fff; border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+
+    /* 반응형 레이아웃 */
+    @media (max-width: 1400px){
+      .wrap{max-width:100%; border-radius:12px; margin:8px auto}
+      .doc-table th, .doc-table td{padding:8px 10px}
+    }
+
+    @media (max-width: 1200px){
+      .grid{grid-template-columns:280px 1fr; gap:12px}
+      .list-card{width:280px; max-height:calc(100vh - 160px)}
+      .detail{max-height:calc(100vh - 160px)}
+      .sticky-right{min-width:320px}
+      .doc-toolbar{flex-wrap:wrap; gap:6px}
+      .btn{height:36px; padding:0 14px; font-size:13px}
+    }
+
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr; gap:12px}
+      .list-card{width:100%; max-height:350px; min-height:250px}
+      .detail{max-height:calc(100vh - 650px); min-height:500px}
+      .toolbar{flex-wrap:wrap; gap:8px; padding:10px}
+      .toolbar select, .toolbar input[type="text"]{height:36px; font-size:13px}
+      .sticky-right{position:static; min-width:auto; box-shadow:none}
+      .doc-actions{flex-wrap:wrap; justify-content:flex-start; gap:3px}
+      .doc-table{font-size:12px}
+      .doc-table th, .doc-table td{padding:7px 8px; height:44px}
+      .file-input{height:30px; font-size:11px; line-height:30px}
+      .file-input::-webkit-file-upload-button{height:28px; line-height:28px; padding:0 12px; font-size:11px}
+      .file-info{flex-direction:column; align-items:flex-start; gap:2px}
+    }
+
+    @media (max-width: 768px){
+      .wrap{padding:12px}
+      .toolbar{padding:8px}
+      .btn{height:34px; padding:0 12px; font-size:12px}
+      .btn.sm{height:26px; padding:0 8px; font-size:11px}
+      .doc-toolbar{margin-bottom:8px}
+      .section{padding:12px}
+      .panel{padding:12px}
+      .titlebar{flex-direction:column; align-items:flex-start; gap:8px}
+      .folder-btn{padding:6px 10px; font-size:13px}
+      .doc-title-wrapper{padding:9px 14px; gap:8px}
+      .doc-title-icon{font-size:18px}
+      .doc-main-title .recipient-name{font-size:15px}
+      .doc-main-title .title-text{font-size:12px}
+      .doc-table th, .doc-table td{padding:6px 7px; font-size:11px; height:40px}
+      .doc-table input[type="checkbox"]{width:14px; height:14px}
+      .file-input{height:28px; font-size:11px; line-height:28px}
+      .file-input::-webkit-file-upload-button{height:26px; line-height:26px; padding:0 10px; font-size:10px}
+      .file-name{font-size:11px}
+      .file-size{font-size:9px}
+      .li{padding:9px 12px}
+      .list-card{max-height:300px}
+      .detail{min-height:400px}
+    }
+
+    @media (max-width: 600px){
+      .wrap{padding:8px; border-radius:0}
+      body{padding:8px}
+      .toolbar{flex-direction:column; align-items:stretch}
+      .toolbar .spacer{display:none}
+      .toolbar select, .toolbar input[type="text"], .toolbar .btn{width:100%}
+      .grid{gap:8px}
+      .section{padding:10px; margin-bottom:12px}
+      .doc-title-section{margin:0 0 12px 0}
+      .doc-title-wrapper{padding:8px 12px; gap:8px; border-radius:8px}
+      .doc-title-icon{font-size:16px}
+      .doc-main-title{gap:6px}
+      .doc-main-title .recipient-name{font-size:14px}
+      .doc-main-title .title-text{font-size:11px}
+      .doc-toolbar{justify-content:stretch; flex-wrap:wrap}
+      .doc-toolbar .btn{flex:1; min-width:120px}
+      .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+      .doc-table{min-width:800px}
+      .doc-table th, .doc-table td{padding:6px 6px; font-size:11px; height:38px}
+      .doc-table input[type="checkbox"]{width:12px; height:12px}
+      .file-input{height:26px; font-size:10px; line-height:26px; max-width:220px}
+      .file-input::-webkit-file-upload-button{height:24px; line-height:24px; padding:0 8px; font-size:10px}
+      .doc-name{font-size:11px}
+      .doc-badge{font-size:9px; padding:2px 6px; height:20px}
+      .doc-actions{gap:2px; flex-wrap:nowrap}
+      .doc-actions .btn{flex:1; min-width:0; padding:0 4px; font-size:10px; height:24px}
+      .file-name{font-size:10px}
+      .file-size{font-size:8px}
+      .actions{padding:10px; gap:8px}
+      .actions .btn{flex:1}
+      .list-head{padding:10px 12px}
+      .list-title{font-size:13px}
+      .list-card{max-height:250px}
+      .detail{min-height:350px}
+      .tabs{gap:6px; padding:10px; flex-wrap:wrap}
+      .tab{padding:7px 12px; font-size:12px}
+      .li{padding:10px 12px; font-size:11px}
+      .li .no{font-size:11px; min-width:24px}
+      .li .name{font-size:13px}
+      .li .bot{font-size:11px; gap:8px}
+      .grade-badge{font-size:10px; padding:2px 6px}
+      .kv .k{font-size:10px}
+      .kv .v{font-size:11px}
+    }
+
+    /* 스크롤 */
+    ::-webkit-scrollbar{height:10px;width:10px}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--slate-300),var(--slate-500));border-radius:999px; border:2px solid transparent; background-clip:content-box}
+    ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--slate-400),var(--slate-600)); background-clip:content-box}
+    ::-webkit-scrollbar-track{background:var(--gray-100);border-radius:999px}
+    
+    /* Firefox 스크롤바 */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--slate-400) var(--gray-100);
+    }
+    
+    /* ===== 어르신 폴더 팝업(탐색기 스타일) ===== */
+    .overlay{position:fixed; inset:0; background:rgba(2,6,23,.5); display:flex; align-items:center; justify-content:center; padding:24px; z-index:50}
+    .overlay.hidden{display:none}
+    .modal{width:1200px; max-width:92vw; height:720px; max-height:90vh; background:#0f172a; color:#e5e7eb; border-radius:16px; box-shadow:0 20px 60px rgba(2,6,23,.5); overflow:hidden; display:flex; flex-direction:column}
+    .modal .topbar{display:flex; align-items:center; gap:10px; padding:10px 12px; background:#111827; border-bottom:1px solid #1f2937}
+    .modal .pill{background:#1f2937; border:1px solid #334155; color:#cbd5e1; border-radius:999px; padding:6px 10px; font-size:12px}
+    .modal .path{flex:1; display:flex; align-items:center; gap:8px; padding:0 8px; height:36px; border:1px solid #334155; border-radius:8px; background:#0b1220}
+    .modal .path span{opacity:.9}
+    .modal .path .sep{opacity:.4}
+    .modal .search{width:280px; height:36px; border:1px solid #334155; background:#0b1220; border-radius:8px; color:#e5e7eb; padding:0 10px}
+    .modal .body{display:grid; grid-template-columns: 240px 1fr}
+    .modal .side{border-right:1px solid #1f2937; background:#0b1220; padding:10px}
+    .modal .side .group{margin-bottom:14px}
+    .modal .side .group h4{margin:8px 8px; font-size:12px; color:#94a3b8}
+    .modal .side .item{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; cursor:pointer; color:#cbd5e1}
+    .modal .side .item:hover{background:#111827}
+    .modal .main{padding:14px}
+    .modal .toolbar{display:flex; align-items:center; gap:8px; padding:8px 0 12px 0; border-bottom:1px solid #1f2937}
+    .modal .grid{display:grid; grid-template-columns:repeat(6, 1fr); gap:14px; margin-top:14px}
+
+    /* 폴더/이미지 타일 */
+    .tile{background:#0b1220; border:1px solid #1f2937; border-radius:12px; padding:10px; cursor:pointer; box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+    .tile:hover{background:#10192d}
+    .tile .thumb{height:96px; display:flex; align-items:center; justify-content:center; margin-bottom:8px}
+    .tile .label{font-size:12px; color:#cbd5e1; line-height:1.3; word-break:break-all}
+
+    /* 폴더 아이콘(노란 폴더) */
+    .thumb.folder{position:relative}
+    .thumb.folder .f{position:relative; width:88px; height:60px; border:1px solid #e2cf79; background:linear-gradient(180deg,#ffe27a,#ffd35a); border-radius:8px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+    .thumb.folder .f:before{content:""; position:absolute; left:6px; top:-10px; width:38px; height:12px; border:1px solid #e2cf79; border-bottom:none; background:linear-gradient(180deg,#ffeaa3,#ffd86f); border-radius:6px 6px 0 0}
+
+    /* 이미지 썸네일 */
+    .thumb.img{background:#0b1220}
+    .thumb.img .ph{width:100%; height:100%; border-radius:8px; background:linear-gradient(135deg,#374151,#1f2937); display:flex; align-items:center; justify-content:center; color:#e5e7eb; font-size:12px}
+
+    .modal .close{margin-left:auto; background:#7f1d1d; border:1px solid #b91c1c; color:#fee2e2}
+    .modal .ok{background:#065f46; border:1px solid #10b981; color:#d1fae5}
+
+    /* 모달 반응형 */
+    @media (max-width: 1200px){
+      .modal{width:90vw; height:80vh}
+      .modal .grid{grid-template-columns:repeat(4, 1fr); gap:12px}
+    }
+
+    @media (max-width: 768px){
+      .overlay{padding:16px}
+      .modal{width:100%; height:85vh; max-width:100%}
+      .modal .body{grid-template-columns:1fr}
+      .modal .side{display:none}
+      .modal .grid{grid-template-columns:repeat(3, 1fr); gap:10px}
+      .modal .topbar{flex-wrap:wrap; padding:8px 10px}
+      .modal .path{order:3; width:100%; margin-top:8px}
+      .modal .search{width:100%; order:2}
+      .tile .thumb{height:80px}
+      .tile .label{font-size:11px}
+    }
+
+    @media (max-width: 600px){
+      .modal .grid{grid-template-columns:repeat(2, 1fr); gap:8px}
+      .modal .main{padding:10px}
+      .tile{padding:8px}
+      .tile .thumb{height:70px}
+      .thumb.folder .f{width:70px; height:48px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wrap">
+      <div class="toolbar">
+        <select><option>수급중</option><option>입원중</option><option>계약종료</option></select>
+        <select><option>전등급</option><option>1등급</option><option>2등급</option><option>3등급</option><option>4등급</option></select>
+        <input type="text" placeholder="수급자 검색 (이름/등급/상태)">
+        <button class="btn primary">검색</button>
+        <div class="spacer"></div>
+        <button class="btn ghost">신규등록</button>
+        <button class="btn flat">엑셀</button>
+        <button class="btn flat">급여명세서</button>
+      </div>
+
+      <div class="grid">
+        <!-- 좌측 목록 -->
+        <aside class="list-card">
+          <div class="list-head">
+            <div class="list-title">수급자 목록 <span class="help">총 80명</span></div>
+            <div class="help">정렬 · 필터</div>
+          </div>
+          <div class="table-wrap">
+            <div class="list2" id="recipient-list">
+              <!-- JavaScript로 동적 생성 -->
+            </div>
+          </div>
+        </aside>
+
+        <!-- 우측 상세: 문서관리 탭 -->
+        <section class="detail">
+          <div class="tabs" role="tablist">
+            <div class="tab">기본정보</div>
+            <div class="tab active" aria-selected="true">문서관리</div>
+          </div>
+
+          <div class="panel" role="tabpanel" aria-label="문서관리">
+            <div class="section">
+              <div class="titlebar"><h3>문서관리</h3><button class="folder-btn" type="button" id="btn-elder-folder" title="어르신 폴더 열기"><span class="folder-icon" aria-hidden="true"></span><span class="txt">어르신폴더</span></button></div>
+              
+              <div class="doc-title-section">
+                <div class="doc-title-wrapper">
+                  <div class="doc-title-icon">📋</div>
+                  <h2 class="doc-main-title" id="doc-main-title">
+                    <span class="recipient-name">강금순</span>
+                    <span class="title-text">수급자 문서관리</span>
+                  </h2>
+                </div>
+              </div>
+
+              <div class="doc-toolbar">
+                <button class="btn ghost" id="btn-bulk-upload">일괄 업로드</button>
+                <button class="btn" id="btn-print-selected">선택 인쇄</button>
+                <button class="btn" id="btn-download-selected">선택 다운로드</button>
+              </div>
+
+              <div class="table-wrap" style="max-height:700px; overflow:auto; border:1px solid var(--line); border-radius:12px;">
+                <table class="doc-table" aria-label="요양보호사 문서관리">
+                  <thead>
+                    <tr>
+                      <th style="width:44px"><input type="checkbox" id="check-all" aria-label="전체 선택"></th>
+                      <th>문서종류</th>
+                      <th style="width:140px">상태</th>
+                      <th style="width:260px">파일</th>
+                      <th class="sticky-right" aria-hidden="true">작업</th>
+                    </tr>
+                  </thead>
+                  <colgroup>
+                    <col style="width:44px">
+                    <col style="width:240px">
+                    <col style="width:140px">
+                    <col style="width:280px">
+                    <col style="width:380px">
+                  </colgroup>
+                  <tbody id="doc-tbody"><!-- JS --></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn">취소</button>
+            <button class="btn primary">저장</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 어르신 폴더 팝업 -->
+  <div id="elder-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="elder-title">
+    <div class="modal">
+      <div class="topbar">
+        <button class="pill" id="btn-elder-close">닫기</button>
+        <div class="path"><span>Z:</span><span class="sep">›</span><span>효자손_공유폴더</span><span class="sep">›</span><span id="elder-title">효자손_사진</span></div>
+        <input class="search" type="search" placeholder="효자손_사진 검색" />
+      </div>
+      <div class="body">
+        <aside class="side" aria-label="폴더 목록">
+          <div class="group">
+            <h4>즐겨찾기</h4>
+            <div class="item">바탕 화면</div>
+            <div class="item">다운로드</div>
+          </div>
+          <div class="group">
+            <h4>네트워크</h4>
+            <div class="item">Z: 효자손_공유폴더</div>
+          </div>
+        </aside>
+        <main class="main">
+          <div class="toolbar">
+            <span class="pill">정렬</span>
+            <span class="pill">보기</span>
+          </div>
+          <div class="grid" role="list" aria-label="항목">
+            <!-- 폴더 3개 -->
+            <div class="tile" role="listitem" tabindex="0">
+              <div class="thumb folder"><div class="f"></div></div>
+              <div class="label">효자손_사진_사무실_2023이전</div>
+            </div>
+            <div class="tile" role="listitem" tabindex="0">
+              <div class="thumb folder"><div class="f"></div></div>
+              <div class="label">효자손_사진_사무실_250527</div>
+            </div>
+            <div class="tile" role="listitem" tabindex="0">
+              <div class="thumb folder"><div class="f"></div></div>
+              <div class="label">효자손_사진_사무실_250722</div>
+            </div>
+            <!-- 이미지 5개 (썸네일 플레이스홀더) -->
+            <div class="tile" role="listitem" tabindex="0">
+              <div class="thumb img"><div class="ph">외부_251021_01</div></div>
+              <div class="label">효자손_사진_사무실외부_251021_01</div>
+            </div>
+            <div class="tile" role="listitem" tabindex="0">
+              <div class="thumb img"><div class="ph">외부_251021_02</div></div>
+              <div class="label">효자손_사진_사무실외부_251021_02</div>
+            </div>
+            <div class="tile" role="listitem" tabindex="0">
+              <div class="thumb img"><div class="ph">외부_251021_03</div></div>
+              <div class="label">효자손_사진_사무실외부_251021_03</div>
+            </div>
+            <div class="tile" role="listitem" tabindex="0">
+              <div class="thumb img"><div class="ph">외부_251021_04</div></div>
+              <div class="label">효자손_사진_사무실외부_251021_04</div>
+            </div>
+            <div class="tile" role="listitem" tabindex="0">
+              <div class="thumb img"><div class="ph">침대_251021</div></div>
+              <div class="label">효자손_사진_탱고_전동침대_251021</div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 탭 데모
+    document.querySelectorAll('.tab').forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+      })
+    });
+
+    // 요청하신 9개 문서종류 - 일부는 파일이 이미 등록된 상태 (강금순)
+    const DOC_ITEMS = [
+      {name: '장기요양인정서', hasFile: true, fileName: '장기요양인정서_강금순_20251120.pdf', fileSize: '1.2MB'},
+      {name: '표준장기이용계획서', hasFile: true, fileName: '이용계획서_강금순.pdf', fileSize: '856KB'},
+      {name: '복지용구확인서', hasFile: false},
+      {name: '입소이용의뢰서', hasFile: false},
+      {name: '급여제공계획서', hasFile: true, fileName: '급여제공계획서_2025.pdf', fileSize: '2.1MB'},
+      {name: '급여제공변경동의서', hasFile: false},
+      {name: '급여제공계약서', hasFile: true, fileName: '계약서_강금순_20251101.pdf', fileSize: '1.5MB'},
+      {name: '개인정보동의서', hasFile: true, fileName: '개인정보동의서.pdf', fileSize: '512KB'},
+      {name: '의사소견서', hasFile: false}
+    ];
+
+    const tbody = document.getElementById('doc-tbody');
+
+    function createRow(item){
+      const tr = document.createElement('tr');
+      const fileDisplayHtml = item.hasFile 
+        ? `<div class="file-info">
+             <span class="file-name">📄 ${item.fileName}</span>
+             <span class="file-size">(${item.fileSize})</span>
+           </div>`
+        : `<input type="file" class="file-input" aria-label="${item.name} 업로드">`;
+      
+      const badgeClass = item.hasFile ? 'doc-badge ok' : 'doc-badge miss';
+      const badgeText = item.hasFile ? '등록' : '미등록';
+
+      tr.innerHTML = `
+        <td><input type="checkbox" class="row-check" aria-label="${item.name} 선택"></td>
+        <td class="doc-name">${item.name}</td>
+        <td><span class="doc-badge ${badgeClass}">${badgeText}</span></td>
+        <td class="file-cell">${fileDisplayHtml}</td>
+        <td class="sticky-right">
+          <div class="doc-actions">
+            <button class="btn sm" data-act="view" ${!item.hasFile ? 'disabled' : ''}>보기</button>
+            <button class="btn sm" data-act="print" ${!item.hasFile ? 'disabled' : ''}>인쇄</button>
+            <button class="btn sm" data-act="download" ${!item.hasFile ? 'disabled' : ''}>다운로드</button>
+            <button class="btn sm" data-act="delete" ${!item.hasFile ? 'disabled' : ''}>삭제</button>
+          </div>
+        </td>`;
+
+      // 파일이 없는 경우에만 파일 선택 이벤트 추가
+      if (!item.hasFile) {
+        const fileInput = tr.querySelector('.file-input');
+        const badge = tr.querySelector('.doc-badge');
+        const fileCell = tr.querySelector('.file-cell');
+        const buttons = tr.querySelectorAll('[data-act]');
+
+        fileInput.addEventListener('change', ()=>{
+          if (fileInput.files && fileInput.files.length) {
+            const file = fileInput.files[0];
+            const sizeInMB = (file.size / 1024 / 1024).toFixed(1);
+            const sizeStr = sizeInMB > 1 ? `${sizeInMB}MB` : `${(file.size / 1024).toFixed(0)}KB`;
+            
+            // 상태 변경
+            badge.className = 'doc-badge ok';
+            badge.textContent = '등록';
+            
+            // 파일 정보 표시
+            fileCell.innerHTML = `
+              <div class="file-info">
+                <span class="file-name">📄 ${file.name}</span>
+                <span class="file-size">(${sizeStr})</span>
+              </div>`;
+            
+            // 버튼 활성화
+            buttons.forEach(btn => btn.disabled = false);
+            
+            // 현재 아이템 상태 업데이트
+            item.hasFile = true;
+            item.fileName = file.name;
+            item.fileSize = sizeStr;
+          }
+        });
+      }
+
+      // 삭제 버튼
+      const deleteBtn = tr.querySelector('[data-act="delete"]');
+      deleteBtn.addEventListener('click', ()=>{
+        if (!item.hasFile) return;
+        
+        if (confirm(`${item.name} 파일을 삭제하시겠습니까?`)) {
+          const badge = tr.querySelector('.doc-badge');
+          const fileCell = tr.querySelector('.file-cell');
+          const buttons = tr.querySelectorAll('[data-act]');
+          
+          // 상태 복구
+          badge.className = 'doc-badge miss';
+          badge.textContent = '미등록';
+          
+          // 파일 입력으로 되돌리기
+          fileCell.innerHTML = `<input type="file" class="file-input" aria-label="${item.name} 업로드">`;
+          
+          // 버튼 비활성화
+          buttons.forEach(btn => btn.disabled = true);
+          
+          // 상태 업데이트
+          item.hasFile = false;
+          delete item.fileName;
+          delete item.fileSize;
+          
+          // 새 파일 입력에 이벤트 재등록
+          const newFileInput = fileCell.querySelector('.file-input');
+          newFileInput.addEventListener('change', ()=>{
+            if (newFileInput.files && newFileInput.files.length) {
+              const file = newFileInput.files[0];
+              const sizeInMB = (file.size / 1024 / 1024).toFixed(1);
+              const sizeStr = sizeInMB > 1 ? `${sizeInMB}MB` : `${(file.size / 1024).toFixed(0)}KB`;
+              
+              badge.className = 'doc-badge ok';
+              badge.textContent = '등록';
+              fileCell.innerHTML = `
+                <div class="file-info">
+                  <span class="file-name">📄 ${file.name}</span>
+                  <span class="file-size">(${sizeStr})</span>
+                </div>`;
+              buttons.forEach(btn => btn.disabled = false);
+              item.hasFile = true;
+              item.fileName = file.name;
+              item.fileSize = sizeStr;
+            }
+          });
+          
+          alert(`${item.name} 파일이 삭제되었습니다.`);
+        }
+      });
+
+      // 보기, 인쇄, 다운로드 버튼
+      ['view','print','download'].forEach(act=>{
+        const btn = tr.querySelector(`[data-act="${act}"]`);
+        btn.addEventListener('click', ()=>{
+          if (!item.hasFile) return;
+          
+          let actionText = '';
+          switch(act) {
+            case 'view': actionText = '파일 보기'; break;
+            case 'print': actionText = '파일 인쇄'; break;
+            case 'download': actionText = '파일 다운로드'; break;
+          }
+          alert(`${item.name}\n파일명: ${item.fileName}\n동작: ${actionText}\n\n(데모 기능)`);
+        });
+      });
+
+      return tr;
+    }
+
+    // tbody가 존재하는지 확인하고 문서 추가
+    if (tbody) {
+      DOC_ITEMS.forEach(item => tbody.appendChild(createRow(item)));
+      console.log('문서 테이블에 9개 행 추가 완료');
+    } else {
+      console.error('doc-tbody 요소를 찾을 수 없습니다.');
+    }
+
+    // 전체 선택
+    const checkAll = document.getElementById('check-all');
+    if (checkAll) {
+      checkAll.addEventListener('change',()=>{
+        document.querySelectorAll('.row-check').forEach(c=> c.checked = checkAll.checked);
+      });
+    }
+
+    // 수급자 목록 생성 (80명)
+    const RECIPIENTS = [
+      {no: 1, name: '강금순', gender: '여', grade: '1등급', status: '수급중', birthDate: '1937-06-01', paymentType: '국민기초', residenceType: '일반'},
+      {no: 2, name: '김영희', gender: '여', grade: '2등급', status: '수급중', birthDate: '1940-08-17', paymentType: '일반', residenceType: '가족'},
+      {no: 3, name: '이순자', gender: '여', grade: '3등급', status: '수급중', birthDate: '1951-10-22', paymentType: '일반', residenceType: '일반'},
+      {no: 4, name: '박만수', gender: '남', grade: '1등급', status: '입원중', birthDate: '1942-11-27', paymentType: '일반', residenceType: '입주'},
+      {no: 5, name: '최정자', gender: '여', grade: '2등급', status: '수급중', birthDate: '1950-02-15', paymentType: '국민기초', residenceType: '일반'},
+      {no: 6, name: '정순희', gender: '여', grade: '4등급', status: '수급중', birthDate: '1940-09-28', paymentType: '일반', residenceType: '가족'},
+      {no: 7, name: '한길동', gender: '남', grade: '3등급', status: '수급중', birthDate: '1941-03-10', paymentType: '일반', residenceType: '입주'},
+      {no: 8, name: '조미자', gender: '여', grade: '2등급', status: '수급중', birthDate: '1945-03-15', paymentType: '일반', residenceType: '일반'},
+      {no: 9, name: '윤순남', gender: '여', grade: '1등급', status: '수급중', birthDate: '1938-07-22', paymentType: '국민기초', residenceType: '가족'},
+      {no: 10, name: '장봉순', gender: '여', grade: '3등급', status: '계약종료', birthDate: '1943-09-30', paymentType: '일반', residenceType: '일반'},
+      {no: 11, name: '임춘자', gender: '여', grade: '2등급', status: '수급중', birthDate: '1944-12-05', paymentType: '일반', residenceType: '가족'},
+      {no: 12, name: '신동철', gender: '남', grade: '4등급', status: '수급중', birthDate: '1946-01-18', paymentType: '일반', residenceType: '일반'},
+      {no: 13, name: '오금자', gender: '여', grade: '1등급', status: '수급중', birthDate: '1939-11-23', paymentType: '국민기초', residenceType: '입주'},
+      {no: 14, name: '서복순', gender: '여', grade: '2등급', status: '입원중', birthDate: '1942-08-14', paymentType: '일반', residenceType: '가족'},
+      {no: 15, name: '권태수', gender: '남', grade: '3등급', status: '수급중', birthDate: '1948-05-20', paymentType: '일반', residenceType: '일반'},
+      {no: 16, name: '배옥분', gender: '여', grade: '1등급', status: '수급중', birthDate: '1936-03-08', paymentType: '국민기초', residenceType: '가족'},
+      {no: 17, name: '민순덕', gender: '여', grade: '2등급', status: '수급중', birthDate: '1947-09-12', paymentType: '일반', residenceType: '일반'},
+      {no: 18, name: '안병수', gender: '남', grade: '4등급', status: '수급중', birthDate: '1952-11-30', paymentType: '일반', residenceType: '입주'},
+      {no: 19, name: '양금순', gender: '여', grade: '3등급', status: '수급중', birthDate: '1944-07-04', paymentType: '일반', residenceType: '가족'},
+      {no: 20, name: '구순자', gender: '여', grade: '2등급', status: '계약종료', birthDate: '1941-02-28', paymentType: '일반', residenceType: '일반'},
+      {no: 21, name: '홍덕순', gender: '여', grade: '1등급', status: '수급중', birthDate: '1938-10-16', paymentType: '국민기초', residenceType: '일반'},
+      {no: 22, name: '노춘자', gender: '여', grade: '3등급', status: '수급중', birthDate: '1946-06-22', paymentType: '일반', residenceType: '가족'},
+      {no: 23, name: '하봉순', gender: '여', grade: '2등급', status: '수급중', birthDate: '1943-01-09', paymentType: '일반', residenceType: '일반'},
+      {no: 24, name: '송순옥', gender: '여', grade: '4등급', status: '수급중', birthDate: '1950-12-25', paymentType: '일반', residenceType: '입주'},
+      {no: 25, name: '엄철호', gender: '남', grade: '1등급', status: '입원중', birthDate: '1940-04-30', paymentType: '국민기초', residenceType: '가족'},
+      {no: 26, name: '복순이', gender: '여', grade: '2등급', status: '수급중', birthDate: '1945-08-18', paymentType: '일반', residenceType: '일반'},
+      {no: 27, name: '차영자', gender: '여', grade: '3등급', status: '수급중', birthDate: '1948-03-27', paymentType: '일반', residenceType: '가족'},
+      {no: 28, name: '진만수', gender: '남', grade: '2등급', status: '수급중', birthDate: '1942-11-11', paymentType: '일반', residenceType: '입주'},
+      {no: 29, name: '변옥순', gender: '여', grade: '1등급', status: '수급중', birthDate: '1939-05-08', paymentType: '국민기초', residenceType: '일반'},
+      {no: 30, name: '설명숙', gender: '여', grade: '4등급', status: '수급중', birthDate: '1951-07-14', paymentType: '일반', residenceType: '가족'},
+      {no: 31, name: '전광수', gender: '남', grade: '2등급', status: '수급중', birthDate: '1947-02-20', paymentType: '일반', residenceType: '일반'},
+      {no: 32, name: '여순덕', gender: '여', grade: '3등급', status: '계약종료', birthDate: '1944-09-05', paymentType: '일반', residenceType: '일반'},
+      {no: 33, name: '추금옥', gender: '여', grade: '1등급', status: '수급중', birthDate: '1937-12-13', paymentType: '국민기초', residenceType: '입주'},
+      {no: 34, name: '유봉자', gender: '여', grade: '2등급', status: '수급중', birthDate: '1943-06-29', paymentType: '일반', residenceType: '가족'},
+      {no: 35, name: '남철수', gender: '남', grade: '3등급', status: '수급중', birthDate: '1949-04-17', paymentType: '일반', residenceType: '일반'},
+      {no: 36, name: '탁순례', gender: '여', grade: '2등급', status: '입원중', birthDate: '1941-10-24', paymentType: '일반', residenceType: '가족'},
+      {no: 37, name: '도영순', gender: '여', grade: '4등급', status: '수급중', birthDate: '1952-08-07', paymentType: '일반', residenceType: '일반'},
+      {no: 38, name: '간병자', gender: '여', grade: '1등급', status: '수급중', birthDate: '1936-01-31', paymentType: '국민기초', residenceType: '입주'},
+      {no: 39, name: '국춘자', gender: '여', grade: '2등급', status: '수급중', birthDate: '1945-11-19', paymentType: '일반', residenceType: '가족'},
+      {no: 40, name: '소만순', gender: '여', grade: '3등급', status: '수급중', birthDate: '1946-05-26', paymentType: '일반', residenceType: '일반'},
+      {no: 41, name: '마금순', gender: '여', grade: '2등급', status: '계약종료', birthDate: '1943-03-12', paymentType: '일반', residenceType: '일반'},
+      {no: 42, name: '배종철', gender: '남', grade: '4등급', status: '수급중', birthDate: '1953-09-21', paymentType: '일반', residenceType: '입주'},
+      {no: 43, name: '황옥자', gender: '여', grade: '1등급', status: '수급중', birthDate: '1935-07-08', paymentType: '국민기초', residenceType: '가족'},
+      {no: 44, name: '채순희', gender: '여', grade: '3등급', status: '수급중', birthDate: '1947-12-15', paymentType: '일반', residenceType: '일반'},
+      {no: 45, name: '편덕순', gender: '여', grade: '2등급', status: '수급중', birthDate: '1944-04-03', paymentType: '일반', residenceType: '가족'},
+      {no: 46, name: '두만석', gender: '남', grade: '1등급', status: '입원중', birthDate: '1938-11-27', paymentType: '국민기초', residenceType: '일반'},
+      {no: 47, name: '방순자', gender: '여', grade: '2등급', status: '수급중', birthDate: '1946-08-14', paymentType: '일반', residenceType: '입주'},
+      {no: 48, name: '석금자', gender: '여', grade: '4등급', status: '수급중', birthDate: '1951-02-09', paymentType: '일반', residenceType: '가족'},
+      {no: 49, name: '목순옥', gender: '여', grade: '3등급', status: '수급중', birthDate: '1945-10-18', paymentType: '일반', residenceType: '일반'},
+      {no: 50, name: '빈봉순', gender: '여', grade: '2등급', status: '수급중', birthDate: '1942-05-26', paymentType: '일반', residenceType: '가족'},
+      {no: 51, name: '장경자', gender: '여', grade: '1등급', status: '계약종료', birthDate: '1937-01-31', paymentType: '국민기초', residenceType: '일반'},
+      {no: 52, name: '갈영순', gender: '여', grade: '3등급', status: '수급중', birthDate: '1948-07-22', paymentType: '일반', residenceType: '입주'},
+      {no: 53, name: '우정숙', gender: '여', grade: '2등급', status: '수급중', birthDate: '1944-12-05', paymentType: '일반', residenceType: '가족'},
+      {no: 54, name: '경덕순', gender: '여', grade: '4등급', status: '수급중', birthDate: '1952-03-13', paymentType: '일반', residenceType: '일반'},
+      {no: 55, name: '강태호', gender: '남', grade: '1등급', status: '수급중', birthDate: '1936-09-28', paymentType: '국민기초', residenceType: '가족'},
+      {no: 56, name: '사금순', gender: '여', grade: '2등급', status: '입원중', birthDate: '1941-06-17', paymentType: '일반', residenceType: '일반'},
+      {no: 57, name: '공옥자', gender: '여', grade: '3등급', status: '수급중', birthDate: '1947-11-24', paymentType: '일반', residenceType: '입주'},
+      {no: 58, name: '주순례', gender: '여', grade: '2등급', status: '수급중', birthDate: '1943-08-09', paymentType: '일반', residenceType: '가족'},
+      {no: 59, name: '피만식', gender: '남', grade: '1등급', status: '수급중', birthDate: '1939-04-15', paymentType: '국민기초', residenceType: '일반'},
+      {no: 60, name: '곽영자', gender: '여', grade: '4등급', status: '수급중', birthDate: '1950-10-30', paymentType: '일반', residenceType: '가족'},
+      {no: 61, name: '제갈순', gender: '여', grade: '2등급', status: '수급중', birthDate: '1945-12-19', paymentType: '일반', residenceType: '일반'},
+      {no: 62, name: '선명자', gender: '여', grade: '3등급', status: '계약종료', birthDate: '1949-05-23', paymentType: '일반', residenceType: '입주'},
+      {no: 63, name: '어옥순', gender: '여', grade: '1등급', status: '수급중', birthDate: '1934-08-06', paymentType: '국민기초', residenceType: '가족'},
+      {no: 64, name: '대순옥', gender: '여', grade: '2등급', status: '수급중', birthDate: '1942-02-14', paymentType: '일반', residenceType: '일반'},
+      {no: 65, name: '저봉순', gender: '여', grade: '3등급', status: '수급중', birthDate: '1948-09-07', paymentType: '일반', residenceType: '가족'},
+      {no: 66, name: '문병삼', gender: '남', grade: '2등급', status: '입원중', birthDate: '1943-11-21', paymentType: '일반', residenceType: '일반'},
+      {no: 67, name: '형금자', gender: '여', grade: '4등급', status: '수급중', birthDate: '1953-04-18', paymentType: '일반', residenceType: '입주'},
+      {no: 68, name: '요덕자', gender: '여', grade: '1등급', status: '수급중', birthDate: '1936-07-25', paymentType: '국민기초', residenceType: '가족'},
+      {no: 69, name: '모춘자', gender: '여', grade: '2등급', status: '수급중', birthDate: '1946-10-12', paymentType: '일반', residenceType: '일반'},
+      {no: 70, name: '포영숙', gender: '여', grade: '3등급', status: '수급중', birthDate: '1947-03-29', paymentType: '일반', residenceType: '가족'},
+      {no: 71, name: '단순이', gender: '여', grade: '2등급', status: '계약종료', birthDate: '1944-06-16', paymentType: '일반', residenceType: '일반'},
+      {no: 72, name: '운재수', gender: '남', grade: '4등급', status: '수급중', birthDate: '1952-01-08', paymentType: '일반', residenceType: '입주'},
+      {no: 73, name: '성옥순', gender: '여', grade: '1등급', status: '수급중', birthDate: '1935-11-30', paymentType: '국민기초', residenceType: '가족'},
+      {no: 74, name: '표금자', gender: '여', grade: '3등급', status: '수급중', birthDate: '1948-08-14', paymentType: '일반', residenceType: '일반'},
+      {no: 75, name: '예순덕', gender: '여', grade: '2등급', status: '수급중', birthDate: '1943-05-27', paymentType: '일반', residenceType: '가족'},
+      {no: 76, name: '봉태식', gender: '남', grade: '1등급', status: '입원중', birthDate: '1940-12-03', paymentType: '국민기초', residenceType: '일반'},
+      {no: 77, name: '금영자', gender: '여', grade: '2등급', status: '수급중', birthDate: '1945-09-19', paymentType: '일반', residenceType: '입주'},
+      {no: 78, name: '묵춘자', gender: '여', grade: '4등급', status: '수급중', birthDate: '1951-04-11', paymentType: '일반', residenceType: '가족'},
+      {no: 79, name: '염봉순', gender: '여', grade: '3등급', status: '수급중', birthDate: '1946-02-26', paymentType: '일반', residenceType: '일반'},
+      {no: 80, name: '작은순', gender: '여', grade: '2등급', status: '수급중', birthDate: '1944-10-05', paymentType: '일반', residenceType: '가족'}
+    ];
+
+    // 수급자 목록 렌더링
+    const recipientList = document.getElementById('recipient-list');
+    let selectedRecipient = RECIPIENTS[0]; // 강금순이 기본 선택
+
+    RECIPIENTS.forEach((recipient, index) => {
+      const li = document.createElement('div');
+      li.className = 'li' + (index === 0 ? ' active' : ''); // 첫번째(강금순) 활성화
+      li.innerHTML = `
+        <div class="top">
+          <span class="no">${recipient.no}</span>
+          <span class="name">${recipient.name}</span>
+          <span class="grade-badge">${recipient.grade}</span>
+        </div>
+        <div class="bot">
+          <span class="kv"><span class="k">생년월일</span><span class="v">${recipient.birthDate || '-'}</span></span>
+        </div>
+        <div class="bot">
+          <span class="kv"><span class="k">수급구분</span><span class="v">${recipient.paymentType || '일반'}</span></span>
+          <span class="kv"><span class="k">거주</span><span class="v">${recipient.residenceType || '일반'}</span></span>
+        </div>
+      `;
+      
+      li.addEventListener('click', () => {
+        document.querySelectorAll('.li').forEach(item => item.classList.remove('active'));
+        li.classList.add('active');
+        selectedRecipient = recipient;
+        updateDocumentTitle(recipient);
+      });
+      
+      recipientList.appendChild(li);
+    });
+
+    // 문서 제목 업데이트 함수
+    function updateDocumentTitle(recipient) {
+      const recipientNameEl = document.querySelector('.recipient-name');
+      if (recipientNameEl) {
+        recipientNameEl.textContent = recipient.name;
+      }
+      
+      // 문서명도 업데이트 (이미 등록된 파일들의 이름)
+      // 기존 수급자 이름을 모두 찾아서 새 이름으로 교체
+      DOC_ITEMS.forEach((item, index) => {
+        if (item.hasFile && item.fileName) {
+          // 파일명에서 기존 수급자 이름 패턴을 찾아 교체
+          RECIPIENTS.forEach(r => {
+            if (item.fileName.includes(r.name)) {
+              item.fileName = item.fileName.replace(r.name, recipient.name);
+            }
+          });
+          
+          // 실제 화면의 파일명도 업데이트
+          const rows = document.querySelectorAll('#doc-tbody tr');
+          if (rows[index]) {
+            const fileNameEl = rows[index].querySelector('.file-name');
+            if (fileNameEl) {
+              fileNameEl.textContent = `📄 ${item.fileName}`;
+            }
+          }
+        }
+      });
+    }
+
+    // 초기 제목 설정
+    updateDocumentTitle(selectedRecipient);
+
+    // 툴바(데모)
+    document.getElementById('btn-bulk-upload').addEventListener('click',()=>{
+      alert('일괄 업로드 기능\n\n여러 파일을 한번에 업로드할 수 있습니다.\n(데모 기능)');
+    });
+    
+    document.getElementById('btn-print-selected').addEventListener('click',()=>{
+      const checked = [...document.querySelectorAll('.row-check:checked')];
+      if (checked.length === 0) {
+        alert('인쇄할 문서를 선택해주세요.');
+        return;
+      }
+      
+      const selectedDocs = checked.map(cb => {
+        const row = cb.closest('tr');
+        const docName = row.querySelector('.doc-name').textContent;
+        const hasFile = row.querySelector('.file-info') !== null;
+        return { name: docName, hasFile };
+      }).filter(doc => doc.hasFile);
+      
+      if (selectedDocs.length === 0) {
+        alert('선택한 문서 중 등록된 파일이 없습니다.');
+        return;
+      }
+      
+      const docList = selectedDocs.map(d => `• ${d.name}`).join('\n');
+      alert(`선택한 문서 ${selectedDocs.length}건 인쇄\n\n${docList}\n\n(데모 기능)`);
+    });
+    
+    document.getElementById('btn-download-selected').addEventListener('click',()=>{ 
+      const checked = [...document.querySelectorAll('.row-check:checked')];
+      if (checked.length === 0) {
+        alert('다운로드할 문서를 선택해주세요.');
+        return;
+      }
+      
+      const selectedDocs = checked.map(cb => {
+        const row = cb.closest('tr');
+        const docName = row.querySelector('.doc-name').textContent;
+        const hasFile = row.querySelector('.file-info') !== null;
+        return { name: docName, hasFile };
+      }).filter(doc => doc.hasFile);
+      
+      if (selectedDocs.length === 0) {
+        alert('선택한 문서 중 등록된 파일이 없습니다.');
+        return;
+      }
+      
+      const docList = selectedDocs.map(d => `• ${d.name}`).join('\n');
+      alert(`선택한 문서 ${selectedDocs.length}건 다운로드\n\n${docList}\n\n(데모 기능)`);
+    });
+    // 어르신폴더 버튼(데모): 실제 연동 시 NAS/공유폴더 경로 열기 로직 연결
+    const elderFolderBtn = document.getElementById('btn-elder-folder');
+    const elderModal = document.getElementById('elder-modal');
+    const elderClose = document.getElementById('btn-elder-close');
+    function openElder(){ elderModal.classList.remove('hidden'); }
+    function closeElder(){ elderModal.classList.add('hidden'); }
+    if (elderFolderBtn){ elderFolderBtn.addEventListener('click', openElder); }
+    if (elderClose){ elderClose.addEventListener('click', closeElder); }
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeElder(); });
+    
+    // 저장 버튼
+    document.querySelector('.actions .primary').addEventListener('click', ()=>{
+      const registeredDocs = DOC_ITEMS.filter(item => item.hasFile);
+      const unregisteredDocs = DOC_ITEMS.filter(item => !item.hasFile);
+      
+      const summary = `
+문서 저장 완료
+
+등록된 문서: ${registeredDocs.length}건
+${registeredDocs.map(d => `• ${d.name}`).join('\n')}
+
+미등록 문서: ${unregisteredDocs.length}건
+${unregisteredDocs.map(d => `• ${d.name}`).join('\n')}
+
+(데모 기능)
+      `.trim();
+      
+      alert(summary);
+    });
+  </script>
+</body>
+</html>

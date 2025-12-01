@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>요양보호사 문서관리</title>
+  <style>
+    :root{
+      --mint-50: #fef2f2; --mint-100: #fee2e2; --mint-200: #fecaca; --mint-300: #fca5a5;
+      --mint-400: #f87171; --mint-500: #ef4444; --mint-600: #dc2626;
+      --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+      --gray-500: #6b7280; --gray-700: #374151; --gray-900: #111827;
+      --bg-start:var(--mint-50); --bg-end:#ffffff; --card:#ffffff; --line:var(--mint-200);
+      --text:var(--gray-900); --muted:var(--gray-500);
+      --primary:var(--mint-500); --primary-weak:var(--mint-100); --tab:var(--mint-50);
+      --shadow:0 8px 20px rgba(239, 68, 68, 0.08);
+      --radius:14px; --radius-lg:16px; --radius-xl:20px; --label-w: 150px; --gap: 14px; --panel-x: 24px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; color:var(--text); font:15px/1.5 "Pretendard",system-ui,-apple-system,Segoe UI,Roboto,Noto Sans KR,sans-serif;
+      background:linear-gradient(180deg,var(--bg-start),var(--bg-end));}
+
+    .wrap{width:1980px; max-width:1980px; margin:18px auto; padding:0 16px}
+
+    .toolbar{display:flex; align-items:center; gap:10px; padding:12px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow)}
+    .toolbar .spacer{flex:1}
+    .toolbar select,.toolbar input[type="text"]{height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; background:#fff}
+    .btn{height:38px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer}
+    .btn.primary{background:var(--primary); color:#fff; border-color:transparent}
+    .btn.ghost{background:var(--primary-weak); color:var(--mint-600); border-color:var(--mint-200)}
+
+    .page{min-height:1080px; display:flex; flex-direction:column}
+    .grid{display:grid; grid-template-columns: 300px 1fr; gap:14px; margin-top:14px; flex:1; min-height:0}
+
+    /* 좌측 */
+    .list-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column}
+    .list-head{display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line); background:var(--primary-weak)}
+    .list-title{font-weight:700}
+    .table-wrap{flex:1; overflow:auto}
+    .list2{display:block}
+    .li{padding:11px 14px; border-bottom:1px solid var(--line)}
+    .li .top{display:flex; align-items:center; gap:8px}
+    .li .no{min-width:28px; height:22px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:6px; font-weight:700; font-size:13px; background:#fafdfb}
+    .li .name{font-weight:700}
+    .li .right{margin-left:auto}
+    .pill{padding:2px 8px; border-radius:999px; background:var(--mint-50); color:var(--mint-600); font-size:13px; border:1px solid var(--mint-200); font-weight:500}
+    .li .bot{display:flex; gap:10px; margin-top:6px; color:#475569; font-size:13px}
+    .kv{display:inline-flex; gap:4px}
+    .kv .k{color:#64748b}
+    .kv .v{color:#0f172a; font-weight:600}
+
+    /* 우측 */
+    .detail{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:0; display:flex; flex-direction:column; min-height:0}
+    .tabs{display:flex; gap:8px; padding:12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:5}
+    .tab{padding:9px 16px; border:1px solid var(--line); border-radius:999px; background:var(--tab); color:#334155; cursor:pointer; user-select:none border:1px solid var(--line); border-radius:999px; background:var(--tab); color:#334155; cursor:pointer; user-select:none}
+    .tab.active{background:var(--primary); color:#fff; border-color:transparent}
+    .panel{padding:16px var(--panel-x); flex:1; overflow:auto}
+
+    .section{border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 auto 16px auto; background:#fff; width:100%}
+    .section h3{margin:0 0 10px; font-size:14px}
+
+    /* 문서관리 테이블 */
+    .doc-actions{display:flex; gap:6px; align-items:center}
+    .doc-badge{display:inline-flex; align-items:center; gap:6px; padding:2px 8px; border:1px solid var(--line); border-radius:999px; font-size:12px}
+    .doc-badge.ok{background:var(--mint-100); color:var(--mint-600); border-color:var(--mint-300)}
+    .doc-badge.miss{background:#fff7ed; color:#9a3412; border-color:#fdba74}
+
+    .doc-table{width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed;}
+    .doc-table th, .doc-table td{padding:8px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}    
+    .doc-table thead th{position:sticky; top:0; background:#fafafa; z-index:1}
+    .doc-name{font-weight:700; overflow:hidden; text-overflow:ellipsis;}
+
+    .doc-toolbar{display:flex; gap:8px; justify-content:flex-end; margin-bottom:10px; flex-wrap:wrap}
+
+    .actions{display:flex; justify-content:flex-end; gap:10px; padding:12px var(--panel-x); border-top:1px solid var(--line); background:#fff; border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+
+    @media (max-width: 1980px){ .wrap{width:100%; max-width:1980px} }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+  .sticky-right{position:sticky; right:0; background:#fff; border-left:1px solid var(--line); min-width:380px;}
+    .doc-table thead th{position:sticky; top:0; background:#fafafa; z-index:2}
+    .doc-table tbody tr:nth-child(even){background:#fcfdfc}
+    .btn.sm{height:30px; padding:0 10px; border-radius:8px}
+    .doc-actions .btn{height:30px; padding:0 10px}
+    .doc-table td+td, .doc-table th+th{border-left:1px solid var(--line);} 
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wrap">
+      <div class="toolbar">
+        <select><option>근무중</option><option>퇴사</option></select>
+        <select><option>전업무</option><option>방문요양</option></select>
+        <input type="text" placeholder="검색 (이름/연락처/주민번호)">
+        <button class="btn primary">검색</button>
+        <div class="spacer"></div>
+        <button class="btn ghost">신규등록</button>
+        <button class="btn">엑셀</button>
+        <button class="btn">상담일지</button>
+      </div>
+
+      <div class="grid">
+        <!-- 좌측 목록 유지 -->
+        <aside class="list-card">
+          <div class="list-head">
+            <div class="list-title">요양보호사 목록 <span class="help">총 124명</span></div>
+            <div class="help">정렬 · 필터</div>
+          </div>
+          <div class="table-wrap">
+            <div class="list2">
+              <div class="li"><div class="top"><span class="no">1</span><span class="name">김정숙</span><span class="right pill">근무</span></div><div class="bot"><span class="kv"><span class="k">입사일</span><span class="v">2025.10.28</span></span><span class="kv"><span class="k">근무월수</span><span class="v">00년 10월</span></span></div></div>
+              <div class="li"><div class="top"><span class="no">2</span><span class="name">권영자</span><span class="right pill">근무</span></div><div class="bot"><span class="kv"><span class="k">입사일</span><span class="v">2025.08.09</span></span><span class="kv"><span class="k">근무월수</span><span class="v">00년 06월</span></span></div></div>
+              <div class="li"><div class="top"><span class="no">3</span><span class="name">김현주</span><span class="right pill">근무</span></div><div class="bot"><span class="kv"><span class="k">입사일</span><span class="v">2025.05.03</span></span><span class="kv"><span class="k">근무월수</span><span class="v">00년 08월</span></span></div></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 우측 상세: 급여관리 전면 삭제 -> 문서관리 탭 신설/활성 -->
+        <section class="detail">
+          <div class="tabs" role="tablist">
+            <div class="tab">기본정보</div>
+            <div class="tab active" aria-selected="true">문서관리</div>
+          </div>
+
+          <div class="panel" role="tabpanel" aria-label="문서관리">
+            <div class="section">
+              <h3>문서관리</h3>
+
+              <div class="doc-toolbar">
+                <button class="btn ghost" id="btn-bulk-upload">일괄 업로드</button>
+                <button class="btn" id="btn-print-selected">선택 인쇄</button>
+                <button class="btn" id="btn-download-selected">선택 다운로드</button>
+              </div>
+
+              <div class="table-wrap" style="max-height:700px; overflow:auto; border:1px solid var(--line); border-radius:12px;">
+                <table class="doc-table">
+                  <thead>
+                    <tr>
+                      <th style="width:44px"><input type="checkbox" id="check-all"></th>
+                      <th>문서종류</th>
+                      <th style="width:140px">상태</th>
+                      <th style="width:260px">파일</th>
+                      <th class="sticky-right">작업</th>
+                    </tr>
+                  </thead>
+                  <colgroup>
+                    <col style="width:44px">
+                    <col style="width:200px">
+                    <col style="width:120px">
+                    <col style="width:280px">
+                    <col style="width:380px">
+                  </colgroup>
+                  <tbody id="doc-tbody">
+                    <!-- 행들은 JS에서 구성 -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn">취소</button>
+            <button class="btn primary">저장</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 탭 데모(기본정보/문서관리 탭 전환만 시각효과)
+    document.querySelectorAll('.tab').forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+      })
+    });
+
+    // 문서 목록 구성
+    const DOC_ITEMS = [
+      '자격증','근로계약서','건강검진자료','급여통장사본',
+      '사직서','노인학대경력조회서','보수교육증','외국인근로자관련서류'
+    ];
+
+    const tbody = document.getElementById('doc-tbody');
+
+    function createRow(name){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="checkbox" class="row-check"></td>
+        <td class="doc-name">${name}</td>
+        <td><span class="doc-badge miss">미등록</span></td>
+        <td>
+          <input type="file" style="max-width: 260px">
+        </td>
+        <td class="sticky-right">
+          <div class="doc-actions">
+            <button class="btn" data-act="view">보기</button>
+            <button class="btn" data-act="print">인쇄</button>
+            <button class="btn" data-act="download">다운로드</button>
+            <button class="btn" data-act="delete">삭제</button>
+          </div>
+        </td>`;
+
+      // 간단한 상태 토글(업로드/삭제 시뮬레이션)
+      tr.querySelector('[data-act="delete"]').addEventListener('click',()=>{
+        tr.querySelector('.doc-badge').className = 'doc-badge miss';
+        tr.querySelector('.doc-badge').textContent = '미등록';
+      });
+      // 기타 액션: 데모 알림
+      ['view','print','download'].forEach(act=>{
+        tr.querySelector(`[data-act="${act}"]`).addEventListener('click',()=>{
+          alert(`${name} ${act} 액션(데모)`);
+        })
+      });
+
+      return tr;
+    }
+
+    DOC_ITEMS.forEach(n=> tbody.appendChild(createRow(n)));
+
+    // 전체 선택 체크박스
+    const checkAll = document.getElementById('check-all');
+    checkAll.addEventListener('change',()=>{
+      document.querySelectorAll('.row-check').forEach(c=> c.checked = checkAll.checked);
+    });
+
+    // 툴바 버튼(데모)
+    document.getElementById('btn-bulk-upload').addEventListener('click',()=>{
+      alert('일괄 업로드(데모)');
+    });
+    document.getElementById('btn-print-selected').addEventListener('click',()=>{
+      const cnt = [...document.querySelectorAll('.row-check:checked')].length;
+      alert(`${cnt}건 인쇄(데모)`);
+    });
+    document.getElementById('btn-download-selected').addEventListener('click',()=>{
+      const cnt = [...document.querySelectorAll('.row-check:checked')].length;
+      alert(`${cnt}건 다운로드(데모)`);
+    });
+  </script>
+</body>
+</html>

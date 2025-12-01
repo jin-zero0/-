@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>수급자관리 · 복지용구 관리</title>
+  <style>
+    :root{
+      --mint-50: #fef2f2; --mint-100: #fee2e2; --mint-200: #fecaca; --mint-300: #fca5a5;
+      --mint-400: #f87171; --mint-500: #ef4444; --mint-600: #dc2626;
+      --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+      --gray-500: #6b7280; --gray-700: #374151; --gray-900: #111827;
+      --bg-start:var(--mint-50); --bg-end:#ffffff; --card:#ffffff; --line:var(--mint-200);
+      --text:var(--gray-900); --muted:var(--gray-500);
+      --primary:var(--mint-500); --primary-weak:var(--mint-100); --tab:var(--mint-50);
+      --shadow:0 8px 20px rgba(239, 68, 68, 0.08);
+      --radius:14px; --radius-lg:16px; --radius-xl:20px; --label-w: 140px; --gap: 12px; --panel-x: 20px; --cell-x:14px; --cell-y:10px;
+      --accent:#fde68a; --accent-text:#92400e;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; color:var(--text); font:14px/1.5 "Pretendard",system-ui,-apple-system,Segoe UI,Roboto,Noto Sans KR,sans-serif; background:linear-gradient(180deg,var(--bg-start),var(--bg-end));}
+
+    .wrap{width:1920px; max-width:1920px; margin:14px auto; padding:0 12px}
+
+    .toolbar{display:none} .toolbar .spacer{flex:1}
+    .toolbar .spacer{flex:1}
+    .toolbar input[type="text"]{height:34px; border:1px solid var(--line); border-radius:10px; padding:0 12px; background:#fff; width:380px}
+    .btn{height:34px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600}
+    .btn.primary{background:var(--primary); color:#fff; border-color:transparent}
+    .btn.ghost{background:var(--primary-weak); color:var(--mint-600); border-color:var(--mint-200)}
+    .btn.flat{background:#fff}
+    .btn.sm{height:28px; padding:0 10px; border-radius:8px}
+
+    .page{min-height:1080px; display:flex; flex-direction:column}
+    .grid{display:grid; grid-template-columns: 280px 1fr; gap:12px; margin-top:12px; flex:1; min-height:0}
+
+    /* 좌측 탭: 제공된 디자인 그대로 (밝은 테마 적용) */
+    .leftbar{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); display:flex; flex-direction:column; overflow:hidden}
+    .leftbar .brand{display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,#ffffff,#f7fbf9)}
+    .leftbar .brand .logo{width:28px;height:28px;display:grid;place-items:center;background:radial-gradient(80% 80% at 20% 20%, var(--mint-500), var(--mint-400)); border-radius:8px; box-shadow:0 6px 16px rgba(239,68,68,.25)}
+    .leftbar .brand h1{font-size:15px; margin:0; font-weight:800}
+    .menu-title{font-size:12px; color:#64748b; margin:8px 12px; text-transform:uppercase; letter-spacing:1px}
+    .nav{display:grid; gap:6px; padding:0 8px 12px}
+    .nav a{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; color:#111827; text-decoration:none; border:1px solid transparent}
+    .nav a:hover{background:var(--mint-100); color:var(--mint-600)}
+    .nav a.active{background:var(--mint-500); color:#ffffff; font-weight:600; box-shadow:0 4px 12px rgba(239,68,68,0.35)}
+    .pill{margin-left:auto; font-size:12px; color:#ffffff; background:var(--mint-500); padding:2px 8px; border-radius:999px; font-weight:700}
+    .leftbar .section{padding:10px 12px; border-top:1px solid var(--line); background:#fff}
+    .leftbar label{display:block; font-size:12px; color:#475569; margin:4px 2px}
+    .leftbar .select{width:100%}
+
+    /* 우측 */
+    .detail{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:0; display:flex; flex-direction:column; min-height:0}
+    .tabs{display:flex; gap:8px; padding:12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:5}
+    .tab{padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--tab); color:#334155; user-select:none}
+    .tab.active{background:var(--primary); color:#fff; border-color:transparent}
+    .panel{padding:14px var(--panel-x) 16px; flex:1; overflow:auto}
+
+    /* 필터 바 */
+    .filters{display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:8px; align-items:center; padding:8px; border:1px solid var(--line); border-radius:12px; background:#fff; margin-bottom:12px}
+    .filters .span-2{grid-column: span 2}
+    .filters .span-3{grid-column: span 3}
+    .filters .span-4{grid-column: span 4}
+    .filters label{font-size:13px; color:#475569; margin-right:6px}
+    .filters input[type="text"], .filters input[type="date"], .filters select{height:32px; min-width:0; border:1px solid var(--line); border-radius:8px; padding:0 10px; width:100%; background:#fff}
+    .filters .inline{display:flex; align-items:center; gap:6px}
+    .totals{display:flex; gap:10px; align-items:center}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:800;white-space:nowrap} .totals{display:flex;gap:10px;align-items:center;flex-wrap:nowrap}
+    .badge em{font-style:normal; color:#64748b; font-weight:600}
+
+    .filter-actions{display:flex; gap:6px; justify-content:flex-end; align-items:center; flex-wrap:nowrap}
+    .filter-actions .btn{flex:0 0 auto;}
+    .filters .inline, .filter-actions{min-height:34px}
+    .filters .inline label{min-width:64px}
+    .btn.sm{min-width:88px;}
+
+    /* 셀렉트(엑셀 업로드 드롭다운) */
+    .select{height:34px; border:1px solid var(--line); border-radius:10px; padding:0 10px; background:#fff; font-weight:600;}
+    .select.flat{background:#fff}
+    .select:focus{outline:none; box-shadow:0 0 0 2px #c7f3e6} 
+
+    /* 테이블 */
+    .table-box{border:1px solid var(--line); border-radius:12px; overflow:hidden}
+    table{width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed}
+    .chk, td.chk{width:44px; text-align:center}
+    th.chk, td.chk{padding:0 8px; white-space:normal; overflow:visible; text-overflow:clip}
+    .group{background:#f4fbf8}
+    .group td{font-weight:800; color:#0f766e; letter-spacing:.2px; padding:8px 10px; border-top:2px solid #d0eee5; border-bottom:1px solid #dbe3e0}
+    .group .name{display:inline-block; padding:2px 8px; border-radius:999px; background:var(--mint-100); border:1px solid var(--mint-300); color:var(--mint-600)}
+    .group .count{font-weight:600; color:#64748b; margin-left:8px}
+    th,td{padding:var(--cell-y) var(--cell-x); border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:middle}
+    thead th{font-size:13.5px; font-weight:800; letter-spacing:.2px; color:#0f172a; border-bottom:1px solid #dbe3e0}
+    tbody td{font-size:14px}
+    tbody tr:hover{background:#f7fdfb}
+    thead th{position:sticky; top:0; background:#fafafa; z-index:1}
+    tbody tr:nth-child(even){background:#fbfdfb}
+    td.num, th.num{width:60px; text-align:center}
+    th.qty, td.qty, th.money, td.money{ text-align:right }
+    td.code{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size:13px }
+    /* 칸마다 세로 구분선 추가 */
+    table th+th, table td+td{ border-left:1px solid var(--line) }
+    /* 행 경계 강조 */
+    tbody tr+tr td{ border-top:1px solid #e3ece8 }
+    .col-small{width:80px}
+    .col-date{width:120px}
+    .state{font-weight:800; padding:2px 8px; border-radius:6px; background:#fff7ed; color:#9a3412; border:1px solid #fdba74; font-size:12px; text-align:center; min-width:48px; display:inline-block}
+
+    /* 페이지네이션 */
+    .pgn{display:flex; gap:6px; justify-content:center; padding:10px}
+    .p{min-width:30px; height:30px; padding:0 8px; border:1px solid var(--line); background:#fff; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer}
+    .p.active{background:var(--accent); color:var(--accent-text); font-weight:800}
+
+    /* 새로고침 플래시 효과 */
+    .table-box.refreshing{animation:tblflash 700ms ease-out}
+    @keyframes tblflash{0%{box-shadow:0 0 0 0 rgba(16,185,129,0)} 30%{box-shadow:0 0 0 4px rgba(16,185,129,.25)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+
+    @media (max-width: 1980px){ .wrap{width:100%; max-width:1920px} }
+    @media (max-width: 1280px){ .grid{grid-template-columns:1fr} .filters{grid-template-columns:repeat(6, 1fr)} }
+
+    ::-webkit-scrollbar{height:12px;width:12px}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#95f2da,#38b2a1);border-radius:999px}
+    ::-webkit-scrollbar-track{background:#eef8f5;border-radius:999px}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wrap">
+      <div class="toolbar"><div class="spacer"></div></div>
+
+      <div class="grid">
+        <!-- 우측 상세: 복지용구 관리 (벤치마킹 레이아웃) -->
+        <aside class="leftbar" aria-label="왼쪽 작업 탭">
+          <div class="brand"><div class="logo">🏥</div><h1>CareSuite</h1></div>
+          <nav class="nav">
+            <a href="#" class="active">📊 <span class="label">대시보드</span></a>
+            <a href="#">👵 <span class="label">수급자 관리</span> <span class="pill">128</span></a>
+            <a href="#">🧑‍⚕️ <span class="label">요양보호사</span> <span class="pill">42</span></a>
+            <a href="#">🗓️ <span class="label">근무표/스케줄</span></a>
+            <a href="#" class="js-nav" data-target="#panel-welfare">🛠️ <span class="label">복지용구 관리</span></a>
+            <a href="#">📦 <span class="label">주문·대여·반납</span></a>
+            <a href="#">💳 <span class="label">청구/정산</span></a>
+            <a href="#">🏢 <span class="label">기관문서</span></a>
+            <a href="#">⚙️ <span class="label">설정</span></a>
+          </nav>
+          <div class="section">
+            <label for="excelUpload">엑셀 업로드</label>
+            <select id="excelUpload" class="select">
+              <option selected disabled>엑셀 업로드</option>
+              <option>일정계획등록</option>
+              <option>청구내역/상세등록</option>
+              <option>공단계획비교</option>
+              <option>RFID전송내역등록</option>
+              <option>요양보호사등록</option>
+              <option>수급자변경등록</option>
+              <option>수급자구분변경</option>
+              <option>복지용구청구등록</option>
+              <option>복지용구계약등록</option>
+              <option>청구내역집계등록</option>
+              <option>태그일정계획등록</option>
+            </select>
+            <input type="file" id="excelFile" accept=".xls,.xlsx" style="display:none">
+          </div>
+        </aside>
+
+        <section class="detail" id="panel-welfare" aria-label="복지용구 관리">
+          <div class="tabs" role="tablist">
+            <div class="tab active" aria-selected="true">복지용구 관리</div>
+            <div class="spacer"></div>
+            <button class="btn ghost">신규등록</button>
+          </div>
+          <div class="panel" role="tabpanel" aria-label="복지용구 관리">
+            <!-- 상단 필터 바 -->
+            <div class="filters">
+              <div class="inline span-2">
+                <select><option>2025</option><option>2024</option></select>
+                <select><option>10</option><option>09</option><option>08</option></select>
+              </div>
+              <div class="totals span-4">
+                <span class="badge"><em>고시가</em> 4,288,760</span>
+                <span class="badge"><em>본인부담</em> 583,800</span>
+                <span class="badge"><em>공단지급</em> 3,704,960</span>
+              </div>
+              <div class="inline span-2"><label>등록일자</label>
+                <input type="date"> <span>~</span> <input type="date">
+              </div>
+              <div class="filter-actions span-4">
+                <button class="btn sm">담당설정</button>
+                <button class="btn sm">출력인쇄</button>
+                <button class="btn sm">대여설정</button>
+                <button class="btn sm">설치일확인</button>
+              </div>
+
+              <div class="inline span-3"><label>인정번호</label><input type="text" placeholder="예: 410318-... "></div>
+              <div class="inline span-3"><label>품목명</label><input type="text" placeholder="안전손잡이 등"></div>
+              <div class="inline span-4">
+                <label>품목</label>
+                <label class="inline"><input type="radio" name="type" checked> 전체</label>
+                <label class="inline"><input type="radio" name="type"> 판매</label>
+                <label class="inline"><input type="radio" name="type"> 대여</label>
+              </div>
+              <div class="filter-actions span-8">
+                <button class="btn sm">조건검색</button>
+                <button class="btn sm">성명연속검색</button>
+                <button class="btn sm">선택삭제</button>
+                <button class="btn sm" id="btn-refresh" aria-label="목록 새로고침">새로고침</button>
+              </div>
+            </div>
+
+            <!-- 목록 테이블 -->
+            <div class="table-box">
+              <table aria-label="복지용구 내역">
+                <colgroup>
+                  <col style="width:44px">
+                  <col style="width:54px">
+                  <col style="width:160px">
+                  <col style="width:220px">
+                  <col style="width:260px">
+                  <col style="width:90px">
+                  <col style="width:110px">
+                  <col style="width:84px">
+                  <col style="width:120px">
+                  <col style="width:120px">
+                  <col style="width:120px">
+                  <col style="width:120px">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="chk"><input type="checkbox" aria-label="전체 선택"></th>
+                    <th class="num">순번</th>
+                    <th>인정번호</th>
+                    <th>품목명</th>
+                    <th>제품명</th>
+                    <th class="col-small qty">수량</th>
+                    <th class="col-small money">금액</th>
+                    <th class="col-small">급여</th>
+                    <th class="col-date">판매일자</th>
+                    <th class="col-date">설치일자</th>
+                    <th class="col-date">등록일자</th>
+                    <th class="col-date">등록자</th>
+                  </tr>
+                </thead>
+                <tbody id="welfare-tbody">
+                  <!-- 그룹: 권영자 (1건) -->
+                  <tr class="group"><td colspan="12"><span class="name">권영자</span><span class="count">1건</span></td></tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">1</td>
+                    <td>650902-5QrStUvWxYz1</td>
+                    <td>미끄럼방지용품</td>
+                    <td title="논슬립 롤테이 양면">논슬립 롤테이 양면</td>
+                    <td class="qty">1</td>
+                    <td class="money">6,500</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-09</td>
+                    <td>2025-10-09</td>
+                    <td>2025-10-09</td>
+      <td>조성아</td>
+      </tr>
+
+                  <!-- 그룹: 김정숙 (1건) -->
+                  <tr class="group"><td colspan="12"><span class="name">김정숙</span><span class="count">1건</span></td></tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">2</td>
+                    <td>390101-7ZyXwVuTsRqP</td>
+                    <td>미끄럼방지용품</td>
+                    <td title="KH-103">KH-103</td>
+                    <td class="qty">1</td>
+                    <td class="money">3,900</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-12</td>
+                    <td>2025-10-12</td>
+                    <td>2025-10-12</td>
+      <td>조성아</td>
+      </tr>
+
+                  <!-- 그룹: 김현주 (1건) -->
+                  <tr class="group"><td colspan="12"><span class="name">김현주</span><span class="count">1건</span></td></tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">3</td>
+                    <td>720305-3LmNoPqRsTuV</td>
+                    <td>미끄럼방지용품</td>
+                    <td title="KH-104">KH-104</td>
+                    <td class="qty">1</td>
+                    <td class="money">3,900</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-10</td>
+                    <td>2025-10-10</td>
+                    <td>2025-10-10</td>
+      <td>조성아</td>
+      </tr>
+
+                  <!-- 그룹: 박양숙 (1건) -->
+                  <tr class="group"><td colspan="12"><span class="name">박양숙</span><span class="count">1건</span></td></tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">4</td>
+                    <td>500112-9AbcDeFgHiJk</td>
+                    <td>욕창예방매트</td>
+                    <td title="CL02">CL02</td>
+                    <td class="qty">1</td>
+                    <td class="money">239,000</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-14</td>
+                    <td>2025-10-14</td>
+                    <td>2025-10-14</td>
+      <td>조성아</td>
+      </tr>
+
+                  <!-- 그룹: 이명자 (2건) -->
+                  <tr class="group"><td colspan="12"><span class="name">이명자</span><span class="count">2건</span></td></tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">5</td>
+                    <td>410318-1GBSEtpDjZdg</td>
+                    <td>요실금팬티</td>
+                    <td title="EM500탑믹스 30cc">EM500탑믹스 30cc</td>
+                    <td class="qty">1</td>
+                    <td class="money">28,900</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-29</td>
+                    <td>2025-10-29</td>
+                    <td>2025-10-29</td>
+      <td>조성아</td>
+      </tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">6</td>
+                    <td>410318-1GBSEtpDjZdg</td>
+                    <td>욕창예방방석</td>
+                    <td title="SKB-101W">SKB-101W</td>
+                    <td class="qty">1</td>
+                    <td class="money">239,000</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-07</td>
+                    <td>2025-10-07</td>
+                    <td>2025-10-07</td>
+      <td>조성아</td>
+      </tr>
+
+                  <!-- 그룹: 이춘자 (2건) -->
+                  <tr class="group"><td colspan="12"><span class="name">이춘자</span><span class="count">2건</span></td></tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">7</td>
+                    <td>400801-1aYaXQUM9NPc</td>
+                    <td>안전손잡이</td>
+                    <td title="ASH-211">ASH-211</td>
+                    <td class="qty">1</td>
+                    <td class="money">234,000</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-16</td>
+                    <td>2025-10-16</td>
+                    <td>2025-10-16</td>
+      <td>조성아</td>
+      </tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">8</td>
+                    <td>400801-1aYaXQUM9NPc</td>
+                    <td>안전손잡이</td>
+                    <td title="ASH-211">ASH-211</td>
+                    <td class="qty">1</td>
+                    <td class="money">234,000</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-05</td>
+                    <td>2025-10-05</td>
+                    <td>2025-10-05</td>
+      <td>조성아</td>
+      </tr>
+
+                  <!-- 그룹: 유연순 (2건) -->
+                  <tr class="group"><td colspan="12"><span class="name">유연순</span><span class="count">2건</span></td></tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">9</td>
+                    <td>300323-1Kg0nmDsRlijCQ</td>
+                    <td>미끄럼방지용품</td>
+                    <td title="위궐 논슬립 롤테이 암막 양면">위궐 논슬립 롤테이 암막 양면</td>
+                    <td class="qty">1</td>
+                    <td class="money">6,500</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-16</td>
+                    <td>2025-10-16</td>
+                    <td>2025-10-16</td>
+      <td>조성아</td>
+      </tr>
+                  <tr>
+                    <td class="chk"><input type="checkbox" aria-label="선택"></td>
+                    <td class="num">10</td>
+                    <td>300323-1Kg0nmDsRlijCQ</td>
+                    <td>미끄럼방지용품</td>
+                    <td title="논슬립 롤테이 양면">논슬립 롤테이 양면</td>
+                    <td class="qty">1</td>
+                    <td class="money">6,500</td>
+                    <td><span class="state">판매</span></td>
+                    <td>2025-10-06</td>
+                    <td>2025-10-06</td>
+                    <td>2025-10-06</td>
+      <td>조성아</td>
+      </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 페이지네이션 -->
+            <div class="pgn" aria-label="페이지 이동">
+              <div class="p active">1</div>
+              <div class="p">2</div>
+              <div class="p">3</div>
+              <div class="p">4</div>
+              <div class="p">5</div>
+              <div class="p">6</div>
+              <div class="p">7</div>
+              <div class="p">8</div>
+              <div class="p">9</div>
+              <div class="p">10</div>
+              <div class="p">11</div>
+              <div class="p">12</div>
+            </div>
+          </div></section></div></div></div>
+  <div class="toast" role="status" aria-live="polite" aria-atomic="true" id="uploadToast" style="position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#065f46;color:#ecfdf5;padding:10px 14px;border-radius:10px;border:1px solid #34d399;font-weight:700;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s, transform .25s">엑셀 0건 처리</div>
+</body>
+  <script>
+    // 좌측 탭 → 우측 "복지용구 관리" 패널 열기
+    (function(){
+      const link = document.querySelector('.nav a.js-nav[data-target="#panel-welfare"]');
+      const panel = document.getElementById('panel-welfare');
+      const rightTab = panel ? panel.querySelector('.tab') : null;
+      if(link && panel){
+        link.addEventListener('click', function(e){
+          e.preventDefault();
+          // 좌측 탭 Active 표시 갱신
+          document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('active'));
+          link.classList.add('active');
+          // 우측 탭 활성
+          if(rightTab){
+            document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+            rightTab.classList.add('active');
+          }
+          // 우측 패널로 부드럽게 스크롤
+          panel.scrollIntoView({behavior:'smooth', block:'start'});
+        });
+      }
+    })();
+  </script>
+<script>
+// Excel 업로드(복지용구계약등록) → 우측 목록 새로고침 + 행 추가 (데모)
+(function(){
+  const excelSel = document.getElementById('excelUpload');
+  const excelFile = document.getElementById('excelFile');
+  const toast = document.getElementById('uploadToast');
+  const panelBox = document.querySelector('#panel-welfare .table-box');
+  const tbody = document.getElementById('welfare-tbody');
+  if(excelSel && excelFile && tbody){
+    excelSel.addEventListener('change', function(){
+      if(this.value === '복지용구계약등록'){
+        excelFile.click();
+      }
+    });
+    excelFile.addEventListener('change', function(){
+      if(!this.files || !this.files.length) return;
+      const name = this.files[0].name || 'upload.xlsx';
+      const newRows = `
+      <tr class="group"><td colspan="12"><span class="name">신규(엑셀)</span><span class="count">2건</span></td></tr>
+      <tr>
+        <td class="chk"><input type="checkbox" aria-label="선택"></td>
+        <td class="num">11</td>
+        <td>990101-NEWCNTR001</td>
+        <td>전동침대</td>
+        <td title="HB-500 Elevation">HB-500 Elevation</td>
+        <td class="qty">1</td>
+        <td class="money">890,000</td>
+        <td><span class="state">대여</span></td>
+        <td>2025-10-31</td>
+        <td>2025-11-01</td>
+        <td>2025-10-31</td>
+      <td>조성아</td>
+      </tr>
+      <tr>
+        <td class="chk"><input type="checkbox" aria-label="선택"></td>
+        <td class="num">12</td>
+        <td>990102-NEWCNTR002</td>
+        <td>욕창예방매트</td>
+        <td title="CL-02 Comfort">CL-02 Comfort</td>
+        <td class="qty">1</td>
+        <td class="money">239,000</td>
+        <td><span class="state">대여</span></td>
+        <td>2025-10-31</td>
+        <td>2025-11-02</td>
+        <td>2025-10-31</td>
+      <td>조성아</td>
+      </tr>`;
+      tbody.insertAdjacentHTML('beforeend', newRows);
+      // 업로드 추가분 등록자 일괄 '조성아'
+      (function(){
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter(r=>!r.classList.contains('group'));
+        if(rows.length>=2){
+          rows[rows.length-1].lastElementChild.textContent='조성아';
+          rows[rows.length-2].lastElementChild.textContent='조성아';
+        }
+      })();
+      if(panelBox){
+        panelBox.classList.remove('refreshing');
+        void panelBox.offsetWidth; panelBox.classList.add('refreshing');
+      }
+      if(toast){
+        toast.textContent = `${name} · 2건 처리 완료 · 목록을 업데이트했어요`;
+        toast.classList.add('show');
+        setTimeout(()=> toast.classList.remove('show'), 2400);
+      }
+      excelSel.selectedIndex = 0; this.value = '';
+      document.getElementById('panel-welfare').scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  }
+})();
+</script>
+  <script>
+    // 새로고침 버튼: 테이블 박스에 플래시 애니메이션
+    (function(){
+      const btnRefresh = document.getElementById('btn-refresh');
+      if(btnRefresh){
+        btnRefresh.addEventListener('click', ()=>{
+          const box = document.querySelector('#panel-welfare .table-box');
+          if(!box) return;
+          box.classList.remove('refreshing');
+          void box.offsetWidth; // reflow
+          box.classList.add('refreshing');
+          // 스크롤 포커스
+          document.getElementById('panel-welfare').scrollIntoView({behavior:'smooth', block:'start'});
+        });
+      }
+    })();
+  </script>
+</html>

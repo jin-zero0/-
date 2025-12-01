@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>효자손 업무 프로그램 - 수급자관리</title>
+<style>
+  :root{
+    --mint-50:#f8fafc;
+    --mint-100:#f1f5f9;
+    --mint-200:#e2e8f0;
+    --mint-300:#cbd5e1;
+    --mint-400:#94a3b8;
+    --mint-500:#64748b;
+    --mint-600:#475569;
+    --ink-900:#111827;
+    --ink-700:#374151;
+    --ink-500:#6b7280;
+    --line:#e5e7eb;
+    --white:#ffffff;
+    --bg:#f8fafc;
+    --warn:#ffb020;
+    --ok:#28a745;
+    --danger:#e34d4d;
+    --radius-xl:18px;
+    --radius-lg:12px;
+    --radius-md:10px;
+    --shadow-1:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(100,116,139,.06);
+    --shadow-2:0 2px 8px rgba(0,0,0,.05),0 10px 32px rgba(100,116,139,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:"Pretendard","Noto Sans KR",system-ui,AppleSDGothicNeo,Segoe UI,Roboto,sans-serif;
+    color:var(--ink-900); background:#e5e7eb; padding:16px;
+  }
+  .app{max-width:1920px; width:100%; min-height:1080px; margin:0 auto; padding:12px; border-radius:var(--radius-xl); background:var(--white); box-shadow:var(--shadow-2);} 
+  /* Top bar */
+  .topbar{display:flex; flex-direction:column; gap:10px; padding:8px 12px 0 12px; border-bottom:1px solid var(--line)}
+  .topbar-row{display:flex; gap:10px; align-items:center; width:100%}
+  .title{font-weight:800; font-size:18px; letter-spacing:-.2px; display:flex; align-items:center; gap:10px}
+  .title .badge{background:var(--mint-200); color:var(--ink-700); padding:6px 10px; border-radius:999px; font-size:12px}
+  .searchbar{margin-left:auto; display:flex; gap:8px}
+  .input,.select{border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--white)}
+  .btn{border:0; background:var(--mint-500); color:#fff; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600; box-shadow:var(--shadow-1)}
+  .btn.secondary{background:var(--mint-200); color:var(--ink-700)}
+  .btn.ghost{background:transparent; color:var(--ink-700); border:1px solid var(--line)}
+  .btn:active{transform:translateY(1px)}
+  
+  /* Top Navigation Menu */
+  .top-nav{display:flex; gap:4px; padding:8px 0 10px 0; overflow-x:auto; width:100%}
+  .top-nav::-webkit-scrollbar{height:4px}
+  .top-nav::-webkit-scrollbar-track{background:transparent}
+  .top-nav::-webkit-scrollbar-thumb{background:var(--mint-300); border-radius:2px}
+  .top-nav-item{padding:8px 14px; border-radius:999px; background:transparent; border:1px solid var(--line); color:var(--ink-700); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all 0.2s ease}
+  .top-nav-item:hover{background:var(--mint-50); border-color:var(--mint-300)}
+  .top-nav-item.active{background:var(--mint-500); color:#fff; border-color:transparent}
+
+  /* Layout */
+  .layout{display:grid; grid-template-columns: 320px 1fr; gap:12px; padding-top:12px}
+
+  /* Leftbar (sidebar nav) */
+  .leftbar{display:none}
+
+  /* Right detail */
+  .detail{display:flex; flex-direction:column; gap:12px; overflow-y:auto; max-height:calc(100vh - 200px); padding-right:8px}
+  .detail::-webkit-scrollbar{width:6px}
+  .detail::-webkit-scrollbar-track{background:transparent}
+  .detail::-webkit-scrollbar-thumb{background:var(--mint-300); border-radius:3px}
+  .tabs{display:none}
+  .card{border:1px solid var(--line); border-radius:var(--radius-lg); padding:12px; background:var(--white); box-shadow:var(--shadow-1)}
+
+  .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:8px}
+  .field{grid-column: span 3; display:flex; flex-direction:column; gap:4px}
+  .field.w-4{grid-column: span 4}
+  .field.w-6{grid-column: span 6}
+  .field.w-7{grid-column: span 7}
+  .field.w-9{grid-column: span 9}
+  .field.w-12{grid-column: span 12}
+  .label{font-size:11px; color:var(--ink-500)}
+  .control{display:flex; gap:8px; align-items:center}
+  .control input,.control select,.control textarea{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--white)}
+  textarea{min-height:72px; resize:vertical}
+
+  .section-title{font-weight:800; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px}
+  .pill{background:var(--mint-100); color:var(--ink-700); padding:6px 10px; border-radius:999px; font-size:12px}
+
+  .toolbar{display:flex; gap:8px}
+
+  /* Footer bar */
+  .footer{display:flex; gap:10px; justify-content:flex-end; padding:12px 0 0 0; border-top:1px solid var(--line);} 
+
+  /* Tiny helper */
+  .helper{font-size:12px; color:var(--ink-500)}
+  /* Grouped 4-column layout for Basic Info */
+  .columns-4{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+  .col{display:flex; flex-direction:column; gap:12px}
+  .group{border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--white); padding:12px}
+  .group .head{font-weight:800; color:var(--ink-700); margin-bottom:8px; display:flex; align-items:center; gap:8px}
+  .group .head::before{content:""; width:6px; height:6px; border-radius:999px; background:#6b7280}
+  /* Row-based layout for Basic Info */
+  .rows-4{display:flex; flex-direction:column; gap:12px}
+  .row{display:grid; gap:12px}
+  .row.three{grid-template-columns:repeat(3,1fr)}
+  .row.two{grid-template-columns:repeat(2,1fr)}
+  .row.one{grid-template-columns:1fr}
+  /* Stack rows inside Basic card */
+  .card[data-panel="basic"] .stack{display:grid; grid-template-columns:1fr; gap:12px}
+  .card[data-panel="basic"] .stack .field{grid-column:span 12}
+  /* Schedule assignment styles */
+  .schedule-bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .year{display:flex; align-items:center; gap:6px}
+  .year input{width:90px; text-align:center; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--white)}
+  .month-grid{display:flex; flex-wrap:wrap; gap:6px}
+  .month-btn{border:1px solid var(--line); border-radius:10px; padding:6px 8px; background:var(--white); cursor:pointer; font-weight:700}
+  .month-btn[aria-pressed="true"]{background:var(--mint-500); color:#fff; border-color:transparent}
+  /* Compact control in section title */
+  .section-title .select{padding:8px 10px}
+  /* Beneficiary mid-list */
+  .midlist{border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--white); box-shadow:var(--shadow-1); padding:12px; display:flex; flex-direction:column; gap:10px; min-height:0}
+  .midlist .head{display:flex; align-items:center; justify-content:space-between}
+  .midlist .head strong{font-size:14px}
+  .midlist .search{display:flex; gap:8px; align-items:center; flex-wrap:nowrap}
+  .midlist input[type="text"]{height:34px; border:1px solid var(--line); border-radius:10px; padding:0 10px; width:100%; background:#fff; font-size:13px}
+  .midlist .search .btn{height:34px; padding:0 12px; border-radius:10px}
+  .midlist .list{min-height:0; overflow:auto; max-height:calc(1080px - 230px); display:grid; gap:6px}
+  .midlist .item{display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fafafa; cursor:pointer}
+  .midlist .item:hover{background:var(--mint-50)}
+  .midlist .item.active{outline:2px solid var(--mint-400)}
+  .midlist .txt{min-width:0; display:flex; flex-direction:column; gap:2px}
+  .midlist .nm{font-weight:800; font-size:14px; letter-spacing:-.2px}
+  .midlist .sub{font-size:12px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .midlist .meta{margin-left:auto; display:flex; align-items:center; gap:6px}
+  .chip{display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid var(--line); background:#fff}
+  .chip.grade{background:var(--mint-100); color:var(--ink-700); border-color:var(--mint-300)}
+  .chip.status{background:#fff; color:var(--ink-700); border-color:var(--mint-200); font-size:10px}
+  .midlist .item:focus{outline:2px solid var(--mint-300); outline-offset:2px}
+  .midlist .head{display:flex; align-items:center; justify-content:space-between}
+  .midlist .search{display:flex; gap:6px}
+  .midlist input[type="text"]{height:32px; border:1px solid var(--line); border-radius:8px; padding:0 10px; width:100%; background:#fff}
+  .midlist .list{min-height:0; overflow:auto; max-height:calc(1080px - 220px); display:grid; gap:6px}
+  .midlist .nm{font-weight:800}
+  .midlist .meta{font-size:12px; color:#64748b; margin-left:auto}
+
+  /* Folder tabs */
+  .folder-tab{padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--white); cursor:pointer; font-weight:600; font-size:12px; color:var(--ink-700); transition:all 0.2s ease}
+  .folder-tab:hover{background:var(--mint-50); border-color:var(--mint-300)}
+  .folder-tab.active{background:var(--mint-500); color:#fff; border-color:transparent}
+
+  /* Service type buttons */
+  .service-type-btn{padding:8px 16px; border-radius:8px; border:2px solid var(--line); background:var(--white); cursor:pointer; font-weight:700; font-size:13px; color:var(--ink-700); transition:all 0.2s ease}
+  .service-type-btn:hover{background:var(--mint-50); border-color:var(--mint-400); transform:translateY(-1px)}
+  .service-type-btn.active{background:var(--mint-500); color:#fff; border-color:var(--mint-500); box-shadow:0 2px 8px rgba(100,116,139,0.2)}
+
+  /* Disease checkboxes */
+  .disease-checkbox:hover{background:var(--mint-50); border-color:var(--mint-300)}
+  .disease-checkbox:has(input:checked){background:var(--mint-500); border-color:var(--mint-500); color:white}
+  .disease-checkbox:has(input:checked) span{color:white}
+
+  /* SMS History scrollbar */
+  #smsHistory::-webkit-scrollbar{width:6px}
+  #smsHistory::-webkit-scrollbar-track{background:transparent}
+  #smsHistory::-webkit-scrollbar-thumb{background:var(--mint-300); border-radius:3px}
+
+  /* Folder content scrollbar */
+  #folderContent::-webkit-scrollbar{width:6px}
+  #folderContent::-webkit-scrollbar-track{background:transparent}
+  #folderContent::-webkit-scrollbar-thumb{background:var(--mint-300); border-radius:3px}
+
+  /* Cert history scrollbar */
+  #certHistoryList::-webkit-scrollbar{width:6px}
+  #certHistoryList::-webkit-scrollbar-track{background:transparent}
+  #certHistoryList::-webkit-scrollbar-thumb{background:var(--mint-300); border-radius:3px}
+
+  /* Equip rental scrollbar */
+  #equipRentalList::-webkit-scrollbar{width:6px}
+  #equipRentalList::-webkit-scrollbar-track{background:transparent}
+  #equipRentalList::-webkit-scrollbar-thumb{background:var(--mint-300); border-radius:3px}
+
+  /* 반응형 레이아웃 */
+  @media (max-width: 1400px) {
+    .layout{grid-template-columns: 280px 1fr}
+  }
+
+  @media (max-width: 1200px) {
+    body{padding:8px}
+    .app{border-radius:12px; padding:8px}
+    .layout{grid-template-columns: 1fr; gap:10px}
+    .topbar-row{flex-wrap:wrap; gap:8px}
+    .searchbar{width:100%; margin-left:0}
+    .row.two{grid-template-columns:1fr}
+    .row.three{grid-template-columns:1fr 1fr}
+    .columns-4{grid-template-columns:1fr 1fr}
+    .top-nav{gap:3px}
+    .top-nav-item{padding:6px 12px; font-size:12px}
+  }
+
+  @media (max-width: 860px) {
+    .layout{grid-template-columns: 1fr}
+    .midlist{order:2}
+    .detail{order:1; max-height:calc(100vh - 250px)}
+    .row.three{grid-template-columns:1fr}
+    .columns-4{grid-template-columns:1fr}
+    .grid{grid-template-columns:repeat(6,1fr)}
+    .field{grid-column: span 6}
+    .field.w-4{grid-column: span 6}
+    .field.w-6{grid-column: span 6}
+    .field.w-7{grid-column: span 6}
+    .top-nav-item{padding:6px 10px; font-size:11.5px}
+  }
+
+  @media (max-width: 600px) {
+    body{padding:4px}
+    .app{border-radius:8px; padding:6px}
+    .topbar{padding:6px 8px 0 8px}
+    .topbar-row{flex-direction:column; align-items:flex-start}
+    .title{font-size:16px}
+    .searchbar{flex-direction:column; width:100%; margin-left:0}
+    .searchbar .input,.searchbar .select{width:100%}
+    .top-nav{gap:3px; padding:6px 0 8px 0}
+    .top-nav-item{padding:5px 10px; font-size:11px}
+    .tabs{gap:4px}
+    .tab{padding:6px 10px; font-size:11px}
+    .detail{max-height:calc(100vh - 300px)}
+    .grid{grid-template-columns:1fr}
+    .field{grid-column: span 12}
+    .columns-4{grid-template-columns:1fr}
+    .month-grid{gap:4px}
+    .month-btn{padding:4px 6px; font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="수급자관리">
+  <div class="topbar">
+    <div class="topbar-row">
+    <div class="title">효자손 업무 프로그램 - 수급자관리</div>
+    <div class="searchbar">
+      <select class="select" aria-label="수급종류">
+        <option>전체</option>
+        <option>국민</option>
+        <option>일반</option>
+      </select>
+      <input class="input" placeholder="이름/연락처 검색" />
+      <button class="btn">검색</button>
+      <button class="btn secondary">신규등록</button>
+    </div>
+    </div>
+    
+    <nav class="top-nav">
+      <button class="top-nav-item active">수급자관리</button>
+      <button class="top-nav-item">요양보호사관리</button>
+      <button class="top-nav-item">라운딩관리</button>
+      <button class="top-nav-item">급여관리</button>
+      <button class="top-nav-item">복지용구</button>
+      <button class="top-nav-item">본인부담금관리</button>
+      <button class="top-nav-item">문서/서식관리</button>
+      <button class="top-nav-item">공단자료연계</button>
+      <button class="top-nav-item">통계/리포트</button>
+      <button class="top-nav-item">공지사항</button>
+      <button class="top-nav-item">설정</button>
+    </nav>
+  </div>
+
+  <div class="layout">
+    <!-- Left: List -->
+    <aside class="leftbar" aria-label="왼쪽 작업 탭">
+        <div class="brand"><div class="logo">🏥</div><h1>CareSuite</h1></div>
+        <nav class="nav">
+          <a href="#" class="active">📊 <span class="label">대시보드</span></a>
+          <a href="#">👵 <span class="label">수급자 관리</span> <span class="pill">128</span></a>
+          <a href="#">🧑‍⚕️ <span class="label">요양보호사</span> <span class="pill">42</span></a>
+          <a href="#">🗓️ <span class="label">근무표/스케줄</span></a>
+          <a href="#">🛠️ <span class="label">복지용구 관리</span></a>
+          <a href="#">📦 <span class="label">주문·대여·반납</span></a>
+          <a href="#">💳 <span class="label">청구/정산</span></a>
+          <a href="#">🏢 <span class="label">기관문서</span></a>
+          <a href="#">⚙️ <span class="label">설정</span></a>
+        </nav>
+        <div class="section">
+          <label for="excelUpload">엑셀 업로드</label>
+          <select id="excelUpload" class="select">
+            <option selected disabled>엑셀 업로드</option>
+            <option>일정계획등록</option>
+            <option>청구내역/상세등록</option>
+            <option>공단계획비교</option>
+            <option>RFID전송내역등록</option>
+            <option>요양보호사등록</option>
+            <option>수급자변경등록</option>
+            <option>수급자구분변경</option>
+            <option>복지용구청구등록</option>
+            <option>복지용구계약등록</option>
+            <option>청구내역집계등록</option>
+            <option>태그일정계획등록</option>
+          </select>
+        </div>
+      </aside>
+
+      <!-- Middle: Beneficiary List -->
+      <aside class="midlist" aria-label="수급자 목록">
+        <div class="head">
+          <strong>수급자 목록</strong>
+          <span class="pill" id="benefTotal"><em>총</em> 0명</span>
+        </div>
+        <div class="search">
+          <input id="benefQuery" type="text" placeholder="이름/생년월일 검색" aria-label="수급자 검색" />
+          <button id="benefClear" class="btn secondary" style="height:32px; padding:0 10px">전체</button>
+        </div>
+        <div id="benefList" class="list" role="listbox" aria-label="수급자 리스트"></div>
+      </aside>
+
+    <!-- Right: Detail -->
+    <section class="detail">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="basic" role="tab" aria-selected="true">기본정보</button>
+        <button class="tab" data-tab="benefit" role="tab" aria-selected="false">급여정보</button>
+        <button class="tab" data-tab="docs" role="tab" aria-selected="false">문서관리</button>
+      </div>
+
+      <!-- BASIC -->
+      <div class="card" data-panel="basic">
+        <div class="section-title"><span>기본정보</span>
+          <div class="control" style="gap:8px">
+            <span class="label">상태</span>
+            <select class="select" id="statusSelect" aria-label="상태 선택">
+              <option>수급중</option>
+              <option>입원중</option>
+              <option>계약종료</option>
+              <option>사망</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 서비스 유형 선택 -->
+        <div style="padding:12px; background:var(--mint-50); border-radius:10px; margin-bottom:12px">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
+            <span class="label" style="font-weight:700; font-size:12px">서비스 유형</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+              <button type="button" class="service-type-btn active" data-type="일반요양">일반요양</button>
+              <button type="button" class="service-type-btn" data-type="가족요양">가족요양</button>
+              <button type="button" class="service-type-btn" data-type="입주요양">입주요양</button>
+            </div>
+            <input type="hidden" id="serviceTypeValue" value="일반요양">
+          </div>
+        </div>
+
+        <!-- 행 단위 구성: 1행(수급자+계약자·자격·등급), 2행(복지용구·어르신 폴더함), 3행(일정 배정 유무), 4행(참고사항) -->
+        <div class="rows-4">
+          <!-- 1행: 수급자+계약자 · 자격·등급 -->
+          <div class="row two">
+            <div class="group">
+              <div class="head">수급자</div>
+              <div class="grid stack">
+                <div class="field"><span class="label">성명</span><div class="control"><input placeholder="홍길동" /></div></div>
+                <div class="field"><span class="label">생년월일</span><div class="control"><input type="date" /></div></div>
+                <div class="field"><span class="label">연락처</span><div class="control"><input placeholder="010-0000-0000" /></div></div>
+                <div class="field"><span class="label">성별</span><div class="control"><select><option>여</option><option>남</option></select></div></div>
+                <div class="field w-12"><span class="label">주소</span><div class="control"><input id="benAddr" placeholder="도로명 주소" /></div></div>
+                <div class="field w-12"><span class="label">상세주소</span><div class="control"><input id="benAddr2" placeholder="동/호수 등" /></div></div>
+                <div class="field w-12">
+                  <span class="label">대표질환 (복수선택 가능)</span>
+                  <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px">
+                    <label style="display:flex; align-items:center; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:white; transition:all 0.2s" class="disease-checkbox">
+                      <input type="checkbox" name="disease" value="고혈압" style="cursor:pointer">
+                      <span style="font-size:12px; font-weight:600">고혈압</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:white; transition:all 0.2s" class="disease-checkbox">
+                      <input type="checkbox" name="disease" value="고지혈증" style="cursor:pointer">
+                      <span style="font-size:12px; font-weight:600">고지혈증</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:white; transition:all 0.2s" class="disease-checkbox">
+                      <input type="checkbox" name="disease" value="당뇨" style="cursor:pointer">
+                      <span style="font-size:12px; font-weight:600">당뇨</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:white; transition:all 0.2s" class="disease-checkbox">
+                      <input type="checkbox" name="disease" value="알츠하이머" style="cursor:pointer">
+                      <span style="font-size:12px; font-weight:600">알츠하이머</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:white; transition:all 0.2s" class="disease-checkbox">
+                      <input type="checkbox" name="disease" value="뇌질환" style="cursor:pointer">
+                      <span style="font-size:12px; font-weight:600">뇌질환</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:white; transition:all 0.2s" class="disease-checkbox">
+                      <input type="checkbox" name="disease" value="파킨슨" style="cursor:pointer">
+                      <span style="font-size:12px; font-weight:600">파킨슨</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:white; transition:all 0.2s" class="disease-checkbox">
+                      <input type="checkbox" name="disease" value="기타" style="cursor:pointer">
+                      <span style="font-size:12px; font-weight:600">기타</span>
+                    </label>
+              </div>
+            </div>
+              </div>
+              
+              <!-- 계약자 정보 (축소형) -->
+              <div style="margin-top:16px; padding:12px; background:#f8fafc; border-radius:8px; border:1px solid var(--line)">
+                <div style="font-size:11px; font-weight:800; color:var(--ink-600); margin-bottom:8px; display:flex; align-items:center; gap:6px">
+                  <span>📋 계약자 정보</span>
+            </div>
+                <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px 12px; font-size:11px">
+                  <div style="display:flex; gap:6px">
+                    <span style="color:var(--ink-500); min-width:50px">성명</span>
+                    <input style="flex:1; border:1px solid var(--line); border-radius:4px; padding:4px 6px; font-size:11px; background:white" />
+          </div>
+                  <div style="display:flex; gap:6px">
+                    <span style="color:var(--ink-500); min-width:50px">관계</span>
+                    <select id="relSelect" style="flex:1; border:1px solid var(--line); border-radius:4px; padding:4px 6px; font-size:11px; background:white">
+                      <option>본인</option>
+                      <option>배우자</option>
+                      <option>자녀</option>
+                      <option>기타</option>
+                    </select>
+                  </div>
+                  <div style="display:flex; gap:6px">
+                    <span style="color:var(--ink-500); min-width:50px">생년월일</span>
+                    <input type="date" style="flex:1; border:1px solid var(--line); border-radius:4px; padding:4px 6px; font-size:11px; background:white" />
+                  </div>
+                  <div style="display:flex; gap:6px">
+                    <span style="color:var(--ink-500); min-width:50px">연락처</span>
+                    <input placeholder="010-0000-0000" style="flex:1; border:1px solid var(--line); border-radius:4px; padding:4px 6px; font-size:11px; background:white" />
+                  </div>
+                  <div style="display:flex; gap:6px; grid-column:1/-1">
+                    <span style="color:var(--ink-500); min-width:50px">주소</span>
+                    <input id="conAddr" placeholder="도로명 주소" style="flex:1; border:1px solid var(--line); border-radius:4px; padding:4px 6px; font-size:11px; background:white" />
+                  </div>
+                  <div style="display:flex; gap:6px; grid-column:1/-1">
+                    <span style="color:var(--ink-500); min-width:50px">상세주소</span>
+                    <input id="conAddr2" placeholder="동/호수 등" style="flex:1; border:1px solid var(--line); border-radius:4px; padding:4px 6px; font-size:11px; background:white" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                <div class="head" style="margin-bottom:0">자격·등급</div>
+                <button type="button" class="btn secondary" id="addCertBtn" style="padding:4px 10px; font-size:11px">인정서 추가</button>
+              </div>
+              <div class="grid stack">
+                <div class="field"><span class="label">장기요양인정번호</span><div class="control"><input id="certNumber" placeholder="예: 2025-0000123" /></div></div>
+                <div class="field"><span class="label">장기요양등급</span><div class="control"><select id="certGrade"><option>1등급</option><option>2등급</option><option>3등급</option><option selected>4등급</option><option>5등급</option><option>인지지원등급</option></select></div></div>
+                <div class="field"><span class="label">수급구분</span><div class="control"><select id="certType"><option>일반</option><option>국민</option></select></div></div>
+                <div class="field w-12"><span class="label">유효기간</span><div class="control"><input type="date" id="certStartDate"><input type="date" id="certEndDate"></div></div>
+                <div class="field w-12"><span class="label">변경사유</span><div class="control"><input id="certReason" placeholder="예: 정기 재판정"></div></div>
+              </div>
+              <div class="section-title" style="margin-top:16px; font-size:13px">인정서 변경 내역</div>
+              <div id="certHistoryList" style="border:1px solid var(--line); border-radius:10px; padding:12px; min-height:120px; max-height:300px; overflow-y:auto; background:var(--mint-50)">
+                <div class="helper">인정서 변경 내역이 여기에 표시됩니다.</div>
+            </div>
+            </div>
+          </div>
+          <!-- 2행: 복지용구 · 어르신 폴더함 -->
+          <div class="row two">
+            <div class="group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                <div class="head" style="margin-bottom:0">복지용구 대여</div>
+                <button type="button" class="btn secondary" id="equipSave" style="padding:4px 10px; font-size:11px">대여 추가</button>
+              </div>
+              <!-- 현황 입력 -->
+              <div class="grid stack">
+                <div class="field"><span class="label">날짜</span>
+                  <div class="control"><input id="equipRentalDate" type="date"></div>
+                </div>
+                <div class="field"><span class="label">품목</span>
+                  <div class="control"><input id="equipUsing" placeholder="예: 휠체어"></div>
+                </div>
+                <div class="field"><span class="label">업체명</span>
+                  <div class="control"><input id="equipVendor" placeholder="예: 모피어스"></div>
+                </div>
+                <div class="field"><span class="label">위탁/자체</span>
+                  <div class="control">
+                    <select id="equipType">
+                      <option>위탁</option>
+                      <option>자체</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field"><span class="label">담당자번호</span>
+                  <div class="control"><input id="equipManagerPhone" placeholder="010-0000-0000"></div>
+                </div>
+                <div class="field"><span class="label">본인부담금</span>
+                  <div class="control">
+                    <select id="equipSelfPay">
+                      <option value="O">본인부담O</option>
+                      <option value="X">본인부담X</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="section-title" style="margin-top:16px; font-size:13px">대여 내역</div>
+              <div id="equipRentalList" style="border:1px solid var(--line); border-radius:10px; padding:12px; min-height:120px; max-height:300px; overflow-y:auto; background:var(--mint-50)">
+                <div class="helper">대여 내역이 여기에 표시됩니다.</div>
+              </div>
+            </div>
+            
+            <div class="group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                <div class="head" style="margin-bottom:0">어르신 폴더함</div>
+                <div style="display:flex; gap:6px">
+                  <button class="btn secondary" id="createFolderBtn" style="padding:4px 8px; font-size:11px">폴더 생성</button>
+                  <button class="btn secondary" id="uploadFileBtn" style="padding:4px 8px; font-size:11px">파일 업로드</button>
+                </div>
+              </div>
+              
+              <div class="grid stack">
+                <div class="field w-12">
+                  <div style="display:flex; gap:8px; flex-wrap:wrap" id="folderTabs">
+                    <button class="folder-tab active" data-folder="all">전체</button>
+                    <button class="folder-tab" data-folder="기본서류">기본서류</button>
+                    <button class="folder-tab" data-folder="계약서">계약서</button>
+                    <button class="folder-tab" data-folder="사진">사진</button>
+                    <button class="folder-tab" data-folder="진료기록">진료기록</button>
+                    <button class="folder-tab" data-folder="기타">기타</button>
+                  </div>
+                </div>
+                
+                <div class="field w-12">
+                  <div id="folderContent" style="border:1px solid var(--line); border-radius:10px; padding:12px; min-height:300px; max-height:400px; overflow-y:auto; background:var(--white)">
+                    <div class="helper">파일이 표시됩니다. 폴더를 생성하거나 파일을 업로드하세요.</div>
+                  </div>
+                </div>
+                
+                <div class="field w-12">
+                  <div class="helper" style="font-size:11px">※ 사진, 문서(PDF, 워드), 엑셀 파일 등을 업로드할 수 있습니다. (최대 10MB)</div>
+                </div>
+              </div>
+              
+              <!-- 파일 업로드 숨김 input -->
+              <input type="file" id="fileInput" multiple style="display:none" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt">
+            </div>
+          </div>
+          <!-- 3행: 일정 배정 유무 -->
+          <div class="row one">
+            <div class="group" style="width:100%">
+              <div class="head">일정 배정 유무</div>
+              <div class="schedule-bar">
+                <div class="year"><span class="label">연도</span><input id="scheduleYear" type="number" min="2020" max="2100"></div>
+                <div id="monthGrid" class="month-grid" role="group" aria-label="월 선택">
+                  <button class="month-btn" data-month="1" type="button">01월</button>
+                  <button class="month-btn" data-month="2" type="button">02월</button>
+                  <button class="month-btn" data-month="3" type="button">03월</button>
+                  <button class="month-btn" data-month="4" type="button">04월</button>
+                  <button class="month-btn" data-month="5" type="button">05월</button>
+                  <button class="month-btn" data-month="6" type="button">06월</button>
+                  <button class="month-btn" data-month="7" type="button">07월</button>
+                  <button class="month-btn" data-month="8" type="button">08월</button>
+                  <button class="month-btn" data-month="9" type="button">09월</button>
+                  <button class="month-btn" data-month="10" type="button">10월</button>
+                  <button class="month-btn" data-month="11" type="button">11월</button>
+                  <button class="month-btn" data-month="12" type="button">12월</button>
+                </div>
+                <button id="planBtn" class="btn ghost" type="button">계획</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4행: 참고사항 -->
+          <div class="row one">
+            <div class="group" style="width:100%">
+              <div class="head">참고사항</div>
+              <div class="grid stack">
+                <div class="field w-12"><span class="label">메모</span><div class="control"><textarea placeholder="특이사항, 전달사항 등"></textarea></div></div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <!-- 입주요양보호사관리 -->
+      <div class="card" data-panel="resident-caregiver">
+        <div class="section-title">
+          <span>입주요양보호사 관리</span>
+          <button class="btn secondary" id="addCaregiverBtn">배정 추가</button>
+        </div>
+        <div class="grid">
+          <div class="field w-4"><span class="label">요양보호사</span>
+            <div class="control">
+              <select id="caregiverSelect">
+                <option value="">선택하세요</option>
+                <option>김미숙</option>
+                <option>이영희</option>
+                <option>박순자</option>
+                <option>최명자</option>
+                <option>정금순</option>
+                <option>한옥자</option>
+                <option>윤선희</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><span class="label">입주 시작일</span><div class="control"><input id="cgStartDate" type="date"></div></div>
+          <div class="field"><span class="label">입주 종료일</span><div class="control"><input id="cgEndDate" type="date"></div></div>
+          <div class="field"><span class="label">근무 형태</span>
+            <div class="control">
+              <select id="cgWorkType">
+                <option>24시간 전일 입주</option>
+                <option>주간 입주 (12시간)</option>
+                <option>야간 입주 (12시간)</option>
+                <option>교대 근무</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><span class="label">월 급여</span><div class="control"><input id="cgSalary" type="number" placeholder="예: 3000000"></div></div>
+          <div class="field"><span class="label">주휴수당</span><div class="control"><input id="cgWeeklyBonus" type="number" placeholder="예: 500000"></div></div>
+          <div class="field"><span class="label">식비 지원</span><div class="control"><input id="cgMealSupport" type="number" placeholder="예: 200000"></div></div>
+          <div class="field"><span class="label">숙박비</span><div class="control"><input id="cgRoomFee" type="number" placeholder="예: 100000"></div></div>
+          <div class="field w-4"><span class="label">배정 상태</span>
+            <div class="control">
+              <select id="cgStatus">
+                <option>배정 예정</option>
+                <option>입주 중</option>
+                <option>휴무</option>
+                <option>배정 종료</option>
+              </select>
+            </div>
+          </div>
+          <div class="field w-12"><span class="label">특이사항</span><div class="control"><textarea id="cgNote" placeholder="입주 요양보호사 관련 특이사항"></textarea></div></div>
+        </div>
+        <div class="section-title" style="margin-top:16px">배정 내역</div>
+        <div class="field w-12">
+          <div id="caregiverList" style="border:1px solid var(--line); border-radius:10px; padding:12px; min-height:120px; background:var(--mint-50)">
+            <div class="helper">입주 요양보호사 배정 내역이 여기에 표시됩니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 간병비 관리 -->
+      <div class="card" data-panel="care-fee">
+        <div class="section-title">
+          <span>간병비 관리</span>
+          <button class="btn secondary" id="addPaymentBtn">납부 추가</button>
+        </div>
+        <div class="grid">
+          <div class="field"><span class="label">연도</span>
+            <div class="control"><input id="feeYear" type="number" min="2020" max="2100" placeholder="예: 2025"></div>
+          </div>
+          <div class="field"><span class="label">월</span>
+            <div class="control">
+              <select id="feeMonth">
+                <option value="1">1월</option>
+                <option value="2">2월</option>
+                <option value="3">3월</option>
+                <option value="4">4월</option>
+                <option value="5">5월</option>
+                <option value="6">6월</option>
+                <option value="7">7월</option>
+                <option value="8">8월</option>
+                <option value="9">9월</option>
+                <option value="10">10월</option>
+                <option value="11">11월</option>
+                <option value="12">12월</option>
+              </select>
+              </div>
+            </div>
+          <div class="field"><span class="label">납부 금액</span><div class="control"><input id="feeAmount" type="number" placeholder="예: 2000000"></div></div>
+          <div class="field"><span class="label">납부일</span><div class="control"><input id="feeDate" type="date"></div></div>
+          <div class="field"><span class="label">납부 상태</span>
+            <div class="control">
+              <select id="feeStatus">
+                <option>완납</option>
+                <option>미납</option>
+                <option>부분납부</option>
+              </select>
+            </div>
+          </div>
+          <div class="field w-7"><span class="label">비고</span><div class="control"><input id="feeNote" placeholder="납부 관련 메모"></div></div>
+        </div>
+        <div class="section-title" style="margin-top:16px">납부 내역</div>
+        <div class="field w-12">
+          <div id="paymentList" style="border:1px solid var(--line); border-radius:10px; padding:12px; min-height:120px; background:var(--mint-50)">
+            <div class="helper">납부 내역이 여기에 표시됩니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 문자 보내기 -->
+      <div class="card" data-panel="sms">
+        <div class="section-title">
+          <span>문자 보내기</span>
+          <div style="display:flex; gap:8px">
+            <span class="pill" id="smsCount">0/1000자</span>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="field w-6"><span class="label">수신자</span>
+            <div class="control">
+              <select id="smsReceiver">
+                <option>수급자</option>
+                <option>계약자</option>
+                <option>둘 다</option>
+              </select>
+            </div>
+          </div>
+          <div class="field w-6"><span class="label">문자 템플릿</span>
+            <div class="control">
+              <select id="smsTemplate">
+                <option value="">직접 입력</option>
+                <option value="입주안내">[입주안내] {이름}님, {시설명} 입주를 환영합니다. 입주일: {날짜}</option>
+                <option value="간병비안내">[간병비 안내] {이름}님, {월}월 간병비 {금액}원 납부 부탁드립니다.</option>
+                <option value="건강상태">[건강 상태] {이름}님의 금일 건강 상태를 안내드립니다.</option>
+                <option value="일정알림">[일정 알림] {이름}님, {날짜} {시간}에 {내용} 예정입니다.</option>
+                <option value="감사인사">[감사 인사] 항상 저희 시설을 이용해 주셔서 감사합니다.</option>
+              </select>
+            </div>
+          </div>
+          <div class="field w-12"><span class="label">문자 내용</span>
+            <div class="control">
+              <textarea id="smsContent" placeholder="문자 내용을 입력하세요 (최대 1000자)" style="min-height:120px"></textarea>
+            </div>
+          </div>
+          <div class="field w-12">
+            <div class="helper">※ 템플릿의 {이름}, {날짜}, {금액} 등은 자동으로 수급자 정보로 치환됩니다.</div>
+          </div>
+        </div>
+        <div class="footer">
+          <button class="btn secondary" id="smsPreviewBtn">미리보기</button>
+          <button class="btn" id="smsSendBtn">전송</button>
+        </div>
+        <div class="section-title" style="margin-top:16px">전송 내역</div>
+        <div class="field w-12">
+          <div id="smsHistory" style="border:1px solid var(--line); border-radius:10px; padding:12px; min-height:180px; max-height:400px; overflow-y:auto; background:var(--mint-50)">
+            <div class="helper">전송된 문자 내역이 여기에 표시됩니다.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</div>
+
+<script>
+  // Top navigation menu interaction
+  (function(){
+    const navItems = document.querySelectorAll('.top-nav-item');
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+  })();
+
+  // Service type selection
+  (function(){
+    const serviceTypeBtns = document.querySelectorAll('.service-type-btn');
+    const serviceTypeValue = document.getElementById('serviceTypeValue');
+    
+    if(!serviceTypeBtns.length || !serviceTypeValue) return;
+    
+    serviceTypeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Remove active class from all buttons
+        serviceTypeBtns.forEach(b => b.classList.remove('active'));
+        // Add active class to clicked button
+        btn.classList.add('active');
+        // Update hidden input value
+        const type = btn.getAttribute('data-type');
+        serviceTypeValue.value = type;
+        console.log('서비스 유형 선택:', type);
+      });
+    });
+  })();
+
+  // 인정서 내역 관리
+  (function(){
+    const addBtn = document.getElementById('addCertBtn');
+    const certNumberEl = document.getElementById('certNumber');
+    const certGradeEl = document.getElementById('certGrade');
+    const certTypeEl = document.getElementById('certType');
+    const certStartEl = document.getElementById('certStartDate');
+    const certEndEl = document.getElementById('certEndDate');
+    const certReasonEl = document.getElementById('certReason');
+    const listEl = document.getElementById('certHistoryList');
+    
+    if(!addBtn || !listEl) return;
+    
+    // 샘플 인정서 변경 내역
+    const certHistory = [
+      {date: '2025.01.15', certNumber: '2025-0000123', grade: '4등급', type: '일반', validFrom: '2025.01.15', validTo: '2026.01.14', reason: '정기 재판정'},
+      {date: '2024.01.10', certNumber: '2024-0005678', grade: '4등급', type: '일반', validFrom: '2024.01.10', validTo: '2025.01.09', reason: '정기 재판정'},
+      {date: '2023.01.12', certNumber: '2023-0003456', grade: '5등급', type: '일반', validFrom: '2023.01.12', validTo: '2024.01.11', reason: '등급 상향'},
+      {date: '2022.03.20', certNumber: '2022-0001234', grade: '인지지원등급', type: '국민', validFrom: '2022.03.20', validTo: '2023.01.11', reason: '최초 인정'}
+    ];
+    
+    function renderCertHistory(){
+      if(certHistory.length === 0){
+        listEl.innerHTML = '<div class="helper">인정서 변경 내역이 여기에 표시됩니다.</div>';
+        return;
+      }
+      
+      listEl.innerHTML = certHistory.map((cert, idx) => {
+        const isLatest = idx === 0;
+        return `<div style="padding:12px; border-bottom:1px solid var(--line); background:${isLatest ? 'white' : 'transparent'}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <div style="display:flex; align-items:center; gap:8px">
+              <span style="font-weight:800; font-size:14px; color:var(--ink-900)">${cert.date}</span>
+              ${isLatest ? '<span class="pill" style="background:var(--mint-500); color:white; font-size:10px">현재</span>' : ''}
+              <span style="font-size:15px; font-weight:800; color:var(--mint-600)">${cert.grade}</span>
+            </div>
+            <button class="btn ghost" onclick="deleteCert(${idx})" style="padding:2px 6px; font-size:10px; color:var(--danger)">삭제</button>
+          </div>
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:6px 10px; font-size:12px; color:var(--ink-700)">
+            <span style="color:var(--ink-500)">인정번호:</span><span style="font-weight:600">${cert.certNumber}</span>
+            <span style="color:var(--ink-500)">수급구분:</span><span>${cert.type}</span>
+            <span style="color:var(--ink-500)">유효기간:</span><span>${cert.validFrom} ~ ${cert.validTo}</span>
+            <span style="color:var(--ink-500)">변경사유:</span><span>${cert.reason}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    
+    addBtn.addEventListener('click', () => {
+      const certNumber = certNumberEl.value.trim();
+      const grade = certGradeEl.value;
+      const type = certTypeEl.value;
+      const startDate = certStartEl.value;
+      const endDate = certEndEl.value;
+      const reason = certReasonEl.value.trim() || '-';
+      
+      if(!certNumber){
+        alert('장기요양인정번호를 입력해주세요.');
+        certNumberEl.focus();
+        return;
+      }
+      
+      if(!startDate || !endDate){
+        alert('유효기간을 입력해주세요.');
+        return;
+      }
+      
+      const today = new Date().toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '');
+      
+      certHistory.unshift({
+        date: today,
+        certNumber: certNumber,
+        grade: grade,
+        type: type,
+        validFrom: startDate.replace(/-/g, '.'),
+        validTo: endDate.replace(/-/g, '.'),
+        reason: reason
+      });
+      
+      renderCertHistory();
+      
+      // 입력 필드 초기화
+      certNumberEl.value = '';
+      certReasonEl.value = '';
+      certNumberEl.focus();
+      
+      alert('인정서가 추가되었습니다.');
+    });
+    
+    // 인정서 삭제 (전역 함수)
+    window.deleteCert = (idx) => {
+      if(confirm('이 인정서 내역을 삭제하시겠습니까?')){
+        certHistory.splice(idx, 1);
+        renderCertHistory();
+      }
+    };
+    
+    renderCertHistory();
+  })();
+
+  // 대표질환 체크박스 관리
+  (function(){
+    const diseaseCheckboxes = document.querySelectorAll('input[name="disease"]');
+    
+    if(!diseaseCheckboxes.length) return;
+    
+    function getSelectedDiseases(){
+      const selected = [];
+      diseaseCheckboxes.forEach(checkbox => {
+        if(checkbox.checked){
+          selected.push(checkbox.value);
+        }
+      });
+      return selected;
+    }
+    
+    diseaseCheckboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        const selected = getSelectedDiseases();
+        console.log('선택된 대표질환:', selected);
+        // 선택된 질환을 저장하거나 다른 처리를 할 수 있습니다
+      });
+    });
+  })();
+
+  // Seed + render beneficiary mid-list
+  const people=[
+    {name:"강금순", birth:"1937-06-01", grade:"4등급", type:"국민", serviceType:"일반"},
+    {name:"공홍분", birth:"1940-08-17", grade:"4등급", type:"국민", serviceType:"일반"},
+    {name:"김광수", birth:"1951-10-22", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"김안자", birth:"1942-11-27", grade:"2등급", type:"일반", serviceType:"가족"},
+    {name:"김예상", birth:"1950-02-15", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"김의순", birth:"1940-09-28", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"남상자", birth:"1941-03-10", grade:"2등급", type:"일반", serviceType:"입주"},
+    {name:"박영희", birth:"1945-03-15", grade:"1등급", type:"일반", serviceType:"일반"},
+    {name:"이순자", birth:"1938-07-22", grade:"2등급", type:"국민", serviceType:"가족"},
+    {name:"최영숙", birth:"1942-11-08", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"정수자", birth:"1948-05-19", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"한명자", birth:"1940-09-30", grade:"2등급", type:"국민", serviceType:"일반"},
+    {name:"윤복자", birth:"1943-12-25", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"신경숙", birth:"1946-04-17", grade:"5등급", type:"일반", serviceType:"일반"},
+    {name:"오영자", birth:"1939-08-11", grade:"1등급", type:"국민", serviceType:"입주"},
+    {name:"임춘자", birth:"1944-02-28", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"전명숙", birth:"1941-06-14", grade:"2등급", type:"일반", serviceType:"가족"},
+    {name:"조영순", birth:"1947-10-03", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"장분순", birth:"1938-01-20", grade:"1등급", type:"국민", serviceType:"일반"},
+    {name:"백옥자", birth:"1945-09-07", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"송현숙", birth:"1949-03-12", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"홍금자", birth:"1942-07-25", grade:"2등급", type:"국민", serviceType:"가족"},
+    {name:"구영순", birth:"1940-11-18", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"권순덕", birth:"1946-05-29", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"서영란", birth:"1943-08-16", grade:"2등급", type:"일반", serviceType:"일반"},
+    {name:"안명희", birth:"1948-12-05", grade:"5등급", type:"일반", serviceType:"인지"},
+    {name:"노정숙", birth:"1941-04-23", grade:"1등급", type:"국민", serviceType:"일반"},
+    {name:"양순희", birth:"1944-09-10", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"하영희", birth:"1947-02-17", grade:"4등급", type:"일반", serviceType:"입주"},
+    {name:"문금순", birth:"1939-06-28", grade:"2등급", type:"국민", serviceType:"일반"},
+    {name:"표명자", birth:"1945-10-14", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"손순자", birth:"1942-03-21", grade:"2등급", type:"일반", serviceType:"가족"},
+    {name:"민영자", birth:"1946-07-08", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"배순희", birth:"1940-12-30", grade:"1등급", type:"국민", serviceType:"일반"},
+    {name:"원옥순", birth:"1943-05-19", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"형금자", birth:"1948-09-24", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"금영순", birth:"1941-01-11", grade:"2등급", type:"일반", serviceType:"입주"},
+    {name:"황순덕", birth:"1944-06-07", grade:"3등급", type:"국민", serviceType:"일반"},
+    {name:"견영희", birth:"1947-11-15", grade:"5등급", type:"일반", serviceType:"인지"},
+    {name:"지명숙", birth:"1939-04-26", grade:"1등급", type:"국민", serviceType:"일반"},
+    {name:"편순자", birth:"1945-08-13", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"성영자", birth:"1942-12-09", grade:"2등급", type:"일반", serviceType:"가족"},
+    {name:"엄금순", birth:"1946-02-18", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"경순희", birth:"1940-07-05", grade:"1등급", type:"국민", serviceType:"일반"},
+    {name:"제명희", birth:"1943-10-22", grade:"3등급", type:"일반", serviceType:"일반"},
+    {name:"탁영순", birth:"1948-04-16", grade:"4등급", type:"일반", serviceType:"일반"},
+    {name:"국순덕", birth:"1941-08-27", grade:"2등급", type:"일반", serviceType:"일반"},
+    {name:"어금자", birth:"1944-01-14", grade:"3등급", type:"국민", serviceType:"가족"},
+    {name:"음영희", birth:"1947-05-31", grade:"5등급", type:"일반", serviceType:"인지"},
+    {name:"방옥자", birth:"1939-09-20", grade:"1등급", type:"국민", serviceType:"입주"}
+  ];
+  (function(){
+    const listEl=document.getElementById('benefList');
+    const totalEl=document.getElementById('benefTotal');
+    const qEl=document.getElementById('benefQuery');
+    const clr=document.getElementById('benefClear');
+    if(!listEl) return;
+    function render(list){
+      listEl.innerHTML='';
+      list.forEach((p)=>{
+        const div=document.createElement('div');
+        div.className='item';
+        div.setAttribute('role','option');
+        div.innerHTML=`<div class="txt"><div class="nm">${p.name} <span class="chip grade">${p.grade}</span></div><div class="sub">${p.birth} · ${p.type} · <span class="chip status">${p.serviceType}</span></div></div><div class="meta"></div>`;
+        div.addEventListener('click',()=>{
+          listEl.querySelectorAll('.item').forEach(n=>n.classList.remove('active'));
+          div.classList.add('active');
+        });
+        listEl.appendChild(div);
+      });
+      if(totalEl) totalEl.innerHTML=`<em>총</em> ${list.length}명`;
+    }
+    render(people);
+    qEl?.addEventListener('input',()=>{
+      const q=qEl.value.trim().toLowerCase();
+      const f= q? people.filter(p=> p.name.toLowerCase().includes(q)||p.birth.includes(q)) : people;
+      render(f);
+    });
+    clr?.addEventListener('click',()=>{ qEl.value=''; render(people); });
+  })();
+
+  // (Docs seed skipped – 문서관리는 아래 관리 테이블 로직 사용)
+
+  // Schedule bar interactions
+  const yearInput=document.getElementById('scheduleYear');
+  if(yearInput){ yearInput.value = new Date().getFullYear(); }
+  const monthGrid=document.getElementById('monthGrid');
+  if(monthGrid){
+    monthGrid.addEventListener('click', (e)=>{
+      const btn=e.target.closest('.month-btn');
+      if(!btn) return;
+      const pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!pressed));
+    });
+  }
+  const planBtn=document.getElementById('planBtn');
+  if(planBtn){
+    planBtn.addEventListener('click', ()=>{
+      const selected=[...document.querySelectorAll('.month-btn[aria-pressed="true"]')].map(b=>b.dataset.month.padStart(2,'0'));
+      console.log('일정 배정 유무', {year: yearInput?.value, months: selected});
+      planBtn.textContent = selected.length? `계획 (${selected.join(',')}월)` : '계획';
+    });
+  }
+  // 어르신 폴더함
+  (function(){
+    const createFolderBtn = document.getElementById('createFolderBtn');
+    const uploadFileBtn = document.getElementById('uploadFileBtn');
+    const fileInput = document.getElementById('fileInput');
+    const folderContent = document.getElementById('folderContent');
+    const folderTabs = document.getElementById('folderTabs');
+    const folderPath = document.getElementById('folderPath');
+    
+    if(!createFolderBtn || !folderContent) return;
+    
+    let currentFolder = 'all';
+    // 샘플 파일 데이터
+    const files = [
+      {name: '장기요양인정서_2025.pdf', size: 524288, date: '2025.01.15', folder: '기본서류', url: null},
+      {name: '신분증사본.jpg', size: 1048576, date: '2025.01.10', folder: '기본서류', url: null},
+      {name: '주민등록등본.pdf', size: 327680, date: '2024.12.20', folder: '기본서류', url: null},
+      {name: '건강보험증.jpg', size: 819200, date: '2024.12.15', folder: '기본서류', url: null},
+      {name: '방문요양계약서_2025년.pdf', size: 655360, date: '2025.01.05', folder: '계약서', url: null},
+      {name: '개인정보동의서.pdf', size: 409600, date: '2025.01.05', folder: '계약서', url: null},
+      {name: '서비스이용계약서.pdf', size: 491520, date: '2024.06.15', folder: '계약서', url: null},
+      {name: '프로필사진.jpg', size: 2097152, date: '2024.11.20', folder: '사진', url: null},
+      {name: '가족사진_추석.jpg', size: 3145728, date: '2024.09.28', folder: '사진', url: null},
+      {name: '생일잔치.jpg', size: 2621440, date: '2024.08.10', folder: '사진', url: null},
+      {name: '정기건강검진결과_2024.pdf', size: 1572864, date: '2024.11.05', folder: '진료기록', url: null},
+      {name: '처방전_2024년12월.pdf', size: 204800, date: '2024.12.10', folder: '진료기록', url: null},
+      {name: '진료기록사본_상급병원.pdf', size: 983040, date: '2024.10.15', folder: '진료기록', url: null},
+      {name: '투약기록표.xlsx', size: 163840, date: '2024.12.28', folder: '진료기록', url: null},
+      {name: '복지용구_렌탈계약서.pdf', size: 512000, date: '2024.07.23', folder: '기타', url: null},
+      {name: '특이사항_전달사항.txt', size: 8192, date: '2024.12.30', folder: '기타', url: null}
+    ]; // {name, type, size, date, folder, url}
+    
+    function getFileIcon(filename){
+      const ext = filename.split('.').pop().toLowerCase();
+      if(['jpg','jpeg','png','gif','bmp','webp'].includes(ext)) return '🖼️';
+      if(['pdf'].includes(ext)) return '📄';
+      if(['doc','docx'].includes(ext)) return '📝';
+      if(['xls','xlsx'].includes(ext)) return '📊';
+      if(['txt'].includes(ext)) return '📃';
+      return '📎';
+    }
+    
+    function formatFileSize(bytes){
+      if(bytes < 1024) return bytes + ' B';
+      if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+      return (bytes/(1024*1024)).toFixed(1) + ' MB';
+    }
+    
+    function renderFiles(){
+      const filtered = currentFolder === 'all' ? files : files.filter(f => f.folder === currentFolder);
+      
+      if(filtered.length === 0){
+        folderContent.innerHTML = '<div class="helper">파일이 표시됩니다. 폴더를 생성하거나 파일을 업로드하세요.</div>';
+        return;
+      }
+      
+      folderContent.innerHTML = filtered.map((f, idx) => {
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid var(--line); gap:10px; cursor:pointer; transition:background 0.2s" onmouseover="this.style.background='var(--mint-50)'" onmouseout="this.style.background='transparent'">
+          <div style="flex:1; min-width:0; display:flex; align-items:center; gap:10px">
+            <span style="font-size:24px">${getFileIcon(f.name)}</span>
+            <div style="flex:1; min-width:0">
+              <div style="font-weight:700; font-size:13px; color:var(--ink-900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${f.name}</div>
+              <div style="font-size:11px; color:var(--ink-500)">${formatFileSize(f.size)} · ${f.date} · ${f.folder}</div>
+      </div>
+    </div>
+          <div style="display:flex; gap:6px">
+            <button class="btn ghost" onclick="event.stopPropagation(); viewFile(${idx})" style="padding:4px 8px; font-size:11px">보기</button>
+            <button class="btn ghost" onclick="event.stopPropagation(); deleteFile(${idx})" style="padding:4px 8px; font-size:11px; color:var(--danger)">삭제</button>
+          </div>
+    </div>`;
+      }).join('');
+    }
+    
+    // 폴더 탭 클릭
+    folderTabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('.folder-tab');
+      if(!tab) return;
+      
+      document.querySelectorAll('.folder-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      
+      currentFolder = tab.getAttribute('data-folder');
+      folderPath.textContent = currentFolder === 'all' ? '/ 루트' : `/ ${currentFolder}`;
+      renderFiles();
+    });
+    
+    // 폴더 생성
+    createFolderBtn.addEventListener('click', () => {
+      const folderName = prompt('생성할 폴더 이름을 입력하세요:');
+      if(!folderName || !folderName.trim()) return;
+      
+      // 폴더 탭에 추가
+      const newTab = document.createElement('button');
+      newTab.className = 'folder-tab';
+      newTab.setAttribute('data-folder', folderName.trim());
+      newTab.textContent = folderName.trim();
+      folderTabs.appendChild(newTab);
+      
+      alert(`"${folderName}" 폴더가 생성되었습니다.`);
+    });
+    
+    // 파일 업로드 버튼 클릭
+    uploadFileBtn.addEventListener('click', () => {
+      if(currentFolder === 'all'){
+        alert('파일을 업로드할 폴더를 선택해주세요.');
+      return;
+    }
+      fileInput.click();
+    });
+    
+    // 파일 선택
+    fileInput.addEventListener('change', (e) => {
+      const selectedFiles = Array.from(e.target.files);
+      if(selectedFiles.length === 0) return;
+      
+      selectedFiles.forEach(file => {
+        if(file.size > 10 * 1024 * 1024){
+          alert(`"${file.name}" 파일이 10MB를 초과합니다.`);
+      return;
+    }
+        
+        files.unshift({
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          date: new Date().toLocaleDateString('ko-KR'),
+          folder: currentFolder,
+          url: URL.createObjectURL(file)
+        });
+      });
+      
+      renderFiles();
+      fileInput.value = '';
+      alert(`${selectedFiles.length}개의 파일이 업로드되었습니다.`);
+    });
+    
+    // 파일 보기 (전역 함수)
+    window.viewFile = (idx) => {
+      const filtered = currentFolder === 'all' ? files : files.filter(f => f.folder === currentFolder);
+      const file = filtered[idx];
+      if(!file) return;
+      
+      const isImage = file.type.startsWith('image/');
+      if(isImage){
+      const win = window.open('', '_blank');
+        win.document.write(`<html><head><title>${file.name}</title></head><body style="margin:0; display:flex; justify-content:center; align-items:center; background:#000"><img src="${file.url}" style="max-width:100%; max-height:100vh"></body></html>`);
+      } else {
+        alert(`파일 이름: ${file.name}\n파일 크기: ${formatFileSize(file.size)}\n업로드 날짜: ${file.date}\n\n실제 환경에서는 파일 뷰어로 표시됩니다.`);
+      }
+    };
+    
+    // 파일 삭제 (전역 함수)
+    window.deleteFile = (idx) => {
+      const filtered = currentFolder === 'all' ? files : files.filter(f => f.folder === currentFolder);
+      const file = filtered[idx];
+      if(!file) return;
+      
+      if(confirm(`"${file.name}" 파일을 삭제하시겠습니까?`)){
+        const realIdx = files.indexOf(file);
+        files.splice(realIdx, 1);
+        renderFiles();
+      }
+    };
+    
+    renderFiles();
+  })();
+  // 주소 자동연동 (관계가 '본인'일 때)
+  (function(){
+    const rel=document.getElementById('relSelect');
+    const b1=document.getElementById('benAddr');
+    const b2=document.getElementById('benAddr2');
+    const c1=document.getElementById('conAddr');
+    const c2=document.getElementById('conAddr2');
+    if(!rel||!b1||!b2||!c1||!c2) return;
+    const sync=()=>{ c1.value=b1.value; c2.value=b2.value; };
+    const lock=(v)=>{ c1.readOnly=v; c2.readOnly=v; };
+    const apply=()=>{ if(rel.value==='본인'){ sync(); lock(true); } else { lock(false); } };
+    rel.addEventListener('change', apply);
+    b1.addEventListener('input', ()=>{ if(rel.value==='본인') sync(); });
+    b2.addEventListener('input', ()=>{ if(rel.value==='본인') sync(); });
+    // 초기화
+    apply();
+  })();
+  // 복지용구 대여 관리
+  (function(){
+    const dateEl = document.getElementById('equipRentalDate');
+    const usingEl = document.getElementById('equipUsing');
+    const vendorEl = document.getElementById('equipVendor');
+    const typeEl = document.getElementById('equipType');
+    const phoneEl = document.getElementById('equipManagerPhone');
+    const selfPayEl = document.getElementById('equipSelfPay');
+    const saveBtn = document.getElementById('equipSave');
+    const listEl = document.getElementById('equipRentalList');
+    
+    if(!dateEl || !usingEl || !saveBtn || !listEl) return;
+    
+    // date default
+    if(!dateEl.value) dateEl.value = new Date().toISOString().slice(0,10);
+    
+    // 샘플 데이터
+    const equipList = [
+      {date: '2024.07.23', item: '휠체어', vendor: '모피어스', type: '위탁', phone: '010-1234-5678', selfPay: 'O'},
+      {date: '2023.03.15', item: '전동침대', vendor: '케어플러스', type: '자체', phone: '010-9876-5432', selfPay: 'X'}
+    ];
+    
+    function renderEquipList(){
+      if(equipList.length === 0){
+        listEl.innerHTML = '<div class="helper">대여 내역이 여기에 표시됩니다.</div>';
+        return;
+      }
+      
+      listEl.innerHTML = equipList.map((eq, idx) => {
+        const selfPayBadge = eq.selfPay === 'O' 
+          ? '<span class="pill" style="background:var(--danger); color:white; font-size:10px">부담O</span>' 
+          : '<span class="pill" style="background:var(--ok); color:white; font-size:10px">부담X</span>';
+        const typeBadge = eq.type === '위탁' 
+          ? '<span class="pill" style="background:var(--mint-500); color:white; font-size:10px">위탁</span>' 
+          : '<span class="pill" style="background:var(--gray-500); color:white; font-size:10px">자체</span>';
+        
+        return `<div style="display:flex; justify-content:space-between; align-items:flex-start; padding:10px 12px; border-bottom:1px solid var(--line); gap:10px">
+          <div style="flex:1; min-width:0">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap">
+              <strong style="font-size:14px; color:var(--ink-900)">${eq.item}</strong>
+              ${typeBadge}
+              ${selfPayBadge}
+              <span style="color:var(--ink-500); font-size:12px">|</span>
+              <span style="color:var(--ink-600); font-size:12px">${eq.date}</span>
+            </div>
+            <div style="font-size:12px; color:var(--ink-600); line-height:1.6">
+              업체: <strong>${eq.vendor}</strong><br/>
+              담당자: ${eq.phone || '-'}
+            </div>
+          </div>
+          <button class="btn ghost" onclick="deleteEquip(${idx})" style="padding:4px 8px; font-size:11px; color:var(--danger)">삭제</button>
+        </div>`;
+      }).join('');
+    }
+    
+    saveBtn.addEventListener('click', () => {
+      const date = dateEl.value;
+      const item = usingEl.value.trim();
+      const vendor = vendorEl.value.trim();
+      const type = typeEl.value;
+      const phone = phoneEl.value.trim();
+      const selfPay = selfPayEl.value;
+      
+      if(!item){ 
+        alert('품목을 입력해주세요.');
+        usingEl.focus(); 
+        return; 
+      }
+      
+      if(!vendor){ 
+        alert('업체명을 입력해주세요.');
+        vendorEl.focus(); 
+        return; 
+      }
+      
+      const dateText = date ? date.replace(/-/g, '.') : new Date().toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '');
+      
+      equipList.unshift({
+        date: dateText,
+        item: item,
+        vendor: vendor,
+        type: type,
+        phone: phone,
+        selfPay: selfPay
+      });
+      
+      renderEquipList();
+      
+      // 입력 필드 초기화
+      usingEl.value = '';
+      vendorEl.value = '';
+      phoneEl.value = '';
+      dateEl.value = new Date().toISOString().slice(0,10);
+      usingEl.focus();
+      
+      alert('대여 내역이 추가되었습니다.');
+    });
+    
+    // 대여 삭제 (전역 함수)
+    window.deleteEquip = (idx) => {
+      if(confirm('이 대여 내역을 삭제하시겠습니까?')){
+        equipList.splice(idx, 1);
+        renderEquipList();
+      }
+    };
+    
+    renderEquipList();
+  })();
+
+  // 입주요양보호사 관리
+  (function(){
+    const cgSelectEl = document.getElementById('caregiverSelect');
+    const cgStartEl = document.getElementById('cgStartDate');
+    const cgEndEl = document.getElementById('cgEndDate');
+    const cgWorkTypeEl = document.getElementById('cgWorkType');
+    const cgSalaryEl = document.getElementById('cgSalary');
+    const cgBonusEl = document.getElementById('cgWeeklyBonus');
+    const cgMealEl = document.getElementById('cgMealSupport');
+    const cgRoomEl = document.getElementById('cgRoomFee');
+    const cgStatusEl = document.getElementById('cgStatus');
+    const cgNoteEl = document.getElementById('cgNote');
+    const addCgBtn = document.getElementById('addCaregiverBtn');
+    const cgListEl = document.getElementById('caregiverList');
+    
+    if(!cgSelectEl || !addCgBtn || !cgListEl) return;
+    
+    const caregivers = []; // {name, startDate, endDate, workType, salary, bonus, meal, room, status, note}
+    
+    function renderCaregivers(){
+      if(caregivers.length === 0){
+        cgListEl.innerHTML = '<div class="helper">입주 요양보호사 배정 내역이 여기에 표시됩니다.</div>';
+        return;
+      }
+      cgListEl.innerHTML = caregivers.map((cg, idx) => {
+        const statusColor = cg.status === '입주 중' ? 'var(--ok)' : cg.status === '배정 예정' ? 'var(--warn)' : cg.status === '휴무' ? 'var(--ink-500)' : 'var(--ink-400)';
+        const totalPay = (Number(cg.salary) || 0) + (Number(cg.bonus) || 0) + (Number(cg.meal) || 0);
+        return `<div style="display:flex; justify-content:space-between; align-items:flex-start; padding:10px 12px; border-bottom:1px solid var(--line); gap:10px">
+          <div style="flex:1; min-width:0">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px">
+              <strong style="font-size:14px">${cg.name}</strong>
+              <span style="color:${statusColor}; font-weight:700; font-size:12px">${cg.status}</span>
+              <span class="pill" style="font-size:11px">${cg.workType}</span>
+            </div>
+            <div style="font-size:12px; color:var(--ink-500); line-height:1.5">
+              기간: ${cg.startDate} ~ ${cg.endDate || '진행중'}<br/>
+              급여: ${Number(cg.salary).toLocaleString()}원 | 주휴수당: ${Number(cg.bonus).toLocaleString()}원 | 식비: ${Number(cg.meal).toLocaleString()}원 | 숙박비: ${Number(cg.room).toLocaleString()}원<br/>
+              <strong>총 지급액: ${totalPay.toLocaleString()}원/월</strong>
+              ${cg.note ? '<br/>※ ' + cg.note : ''}
+            </div>
+          </div>
+          <button class="btn ghost" data-delete-cg="${idx}" style="padding:4px 8px; font-size:11px">삭제</button>
+        </div>`;
+      }).join('');
+    }
+    
+    addCgBtn.addEventListener('click', () => {
+      const name = cgSelectEl.value;
+      const startDate = cgStartEl.value;
+      const endDate = cgEndEl.value;
+      const workType = cgWorkTypeEl.value;
+      const salary = cgSalaryEl.value;
+      const bonus = cgBonusEl.value || '0';
+      const meal = cgMealEl.value || '0';
+      const room = cgRoomEl.value || '0';
+      const status = cgStatusEl.value;
+      const note = cgNoteEl.value;
+      
+      if(!name || name === ''){
+        alert('요양보호사를 선택해주세요.');
+        return;
+      }
+      if(!startDate){
+        alert('입주 시작일을 입력해주세요.');
+        return;
+      }
+      if(!salary){
+        alert('월 급여를 입력해주세요.');
+        return;
+      }
+      
+      caregivers.unshift({name, startDate, endDate, workType, salary, bonus, meal, room, status, note});
+      renderCaregivers();
+      
+      // 입력 필드 초기화
+      cgSelectEl.value = '';
+      cgStartEl.value = '';
+      cgEndEl.value = '';
+      cgSalaryEl.value = '';
+      cgBonusEl.value = '';
+      cgMealEl.value = '';
+      cgRoomEl.value = '';
+      cgNoteEl.value = '';
+      cgSelectEl.focus();
+    });
+    
+    cgListEl.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-delete-cg]');
+      if(delBtn){
+        const idx = parseInt(delBtn.getAttribute('data-delete-cg'));
+        if(confirm(`${caregivers[idx].name} 요양보호사 배정을 삭제하시겠습니까?`)){
+          caregivers.splice(idx, 1);
+          renderCaregivers();
+        }
+      }
+    });
+    
+    renderCaregivers();
+  })();
+
+  // 간병비 관리
+  (function(){
+    const yearEl = document.getElementById('feeYear');
+    const monthEl = document.getElementById('feeMonth');
+    const amountEl = document.getElementById('feeAmount');
+    const dateEl = document.getElementById('feeDate');
+    const statusEl = document.getElementById('feeStatus');
+    const noteEl = document.getElementById('feeNote');
+    const addBtn = document.getElementById('addPaymentBtn');
+    const listEl = document.getElementById('paymentList');
+    
+    if(!yearEl || !addBtn || !listEl) return;
+    
+    // 초기값 설정
+    const today = new Date();
+    if(!yearEl.value) yearEl.value = today.getFullYear();
+    if(!monthEl.value) monthEl.value = today.getMonth() + 1;
+    if(dateEl) dateEl.value = today.toISOString().slice(0,10);
+    
+    const payments = []; // {year, month, amount, date, status, note}
+    
+    function renderPayments(){
+      if(payments.length === 0){
+        listEl.innerHTML = '<div class="helper">납부 내역이 여기에 표시됩니다.</div>';
+        return;
+      }
+      listEl.innerHTML = payments.map((p, idx) => {
+        const statusColor = p.status === '완납' ? 'var(--ok)' : p.status === '미납' ? 'var(--danger)' : 'var(--warn)';
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line); gap:10px">
+          <div style="flex:1; min-width:0">
+            <strong style="font-size:13px">${p.year}년 ${p.month}월</strong>
+            <span style="color:${statusColor}; margin-left:8px; font-weight:700; font-size:12px">${p.status}</span>
+            <div style="font-size:12px; color:var(--ink-500); margin-top:2px">
+              금액: ${Number(p.amount).toLocaleString()}원 | 납부일: ${p.date}${p.note ? ' | ' + p.note : ''}
+            </div>
+          </div>
+          <button class="btn ghost" data-delete="${idx}" style="padding:4px 8px; font-size:11px">삭제</button>
+        </div>`;
+      }).join('');
+    }
+    
+    addBtn.addEventListener('click', () => {
+      const year = yearEl.value;
+      const month = monthEl.value;
+      const amount = amountEl.value;
+      const date = dateEl.value;
+      const status = statusEl.value;
+      const note = noteEl.value;
+      
+      if(!year || !month || !amount || !date){
+        alert('연도, 월, 금액, 납부일을 모두 입력해주세요.');
+        return;
+      }
+      
+      payments.unshift({year, month, amount, date, status, note});
+      renderPayments();
+      
+      // 입력 필드 초기화
+      amountEl.value = '';
+      noteEl.value = '';
+      amountEl.focus();
+    });
+    
+    listEl.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-delete]');
+      if(delBtn){
+        const idx = parseInt(delBtn.getAttribute('data-delete'));
+        payments.splice(idx, 1);
+        renderPayments();
+      }
+    });
+    
+    renderPayments();
+  })();
+
+  // 문자 보내기
+  (function(){
+    const receiverEl = document.getElementById('smsReceiver');
+    const templateEl = document.getElementById('smsTemplate');
+    const contentEl = document.getElementById('smsContent');
+    const countEl = document.getElementById('smsCount');
+    const previewBtn = document.getElementById('smsPreviewBtn');
+    const sendBtn = document.getElementById('smsSendBtn');
+    const historyEl = document.getElementById('smsHistory');
+    
+    if(!contentEl || !countEl || !historyEl) return;
+    
+    const smsHistory = []; // {receiver, content, date, time}
+    
+    // 전송 내역 렌더링
+    function renderHistory(){
+      if(smsHistory.length === 0){
+        historyEl.innerHTML = '<div class="helper">전송된 문자 내역이 여기에 표시됩니다.</div>';
+        return;
+      }
+      
+      historyEl.innerHTML = smsHistory.map((sms, idx) => {
+        return `<div style="padding:10px 12px; border-bottom:1px solid var(--line); gap:8px">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+            <div style="display:flex; gap:8px; align-items:center">
+              <span class="pill" style="font-size:11px">${sms.receiver}</span>
+              <span style="font-size:11px; color:var(--ink-500)">${sms.date} ${sms.time}</span>
+            </div>
+            <button class="btn ghost" onclick="deleteSms(${idx})" style="padding:2px 6px; font-size:10px; color:var(--danger)">삭제</button>
+          </div>
+          <div style="font-size:12px; color:var(--ink-700); line-height:1.5; white-space:pre-wrap">${sms.content}</div>
+        </div>`;
+      }).join('');
+    }
+    
+    // 글자 수 카운팅
+    function updateCount(){
+      const len = contentEl.value.length;
+      countEl.textContent = `${len}/1000자`;
+      if(len > 1000){
+        countEl.style.color = 'var(--danger)';
+      } else if(len > 900){
+        countEl.style.color = 'var(--warn)';
+      } else {
+        countEl.style.color = 'var(--ink-700)';
+      }
+    }
+    
+    contentEl.addEventListener('input', updateCount);
+    
+    // 템플릿 선택
+    templateEl.addEventListener('change', () => {
+      const selected = templateEl.options[templateEl.selectedIndex];
+      if(selected.value){
+        contentEl.value = selected.text;
+        updateCount();
+      }
+    });
+    
+    // 미리보기
+    previewBtn.addEventListener('click', () => {
+      const receiver = receiverEl.value;
+      const content = contentEl.value;
+      
+      if(!content.trim()){
+        alert('문자 내용을 입력해주세요.');
+        return;
+      }
+      
+      // 간단한 치환 예시
+      let preview = content
+        .replace(/\{이름\}/g, '홍길동')
+        .replace(/\{시설명\}/g, '효자손 실버케어센터')
+        .replace(/\{날짜\}/g, new Date().toLocaleDateString('ko-KR'))
+        .replace(/\{월\}/g, new Date().getMonth() + 1)
+        .replace(/\{금액\}/g, '2,000,000')
+        .replace(/\{시간\}/g, '14:00')
+        .replace(/\{내용\}/g, '정기검진');
+      
+      alert(`[미리보기]\n\n수신자: ${receiver}\n\n${preview}`);
+    });
+    
+    // 전송
+    sendBtn.addEventListener('click', () => {
+      const receiver = receiverEl.value;
+      const content = contentEl.value;
+      
+      if(!content.trim()){
+        alert('문자 내용을 입력해주세요.');
+        return;
+      }
+      
+      if(content.length > 1000){
+        alert('문자 내용은 1000자를 초과할 수 없습니다.');
+        return;
+      }
+      
+      if(confirm(`${receiver}에게 문자를 전송하시겠습니까?`)){
+        const now = new Date();
+        const date = now.toLocaleDateString('ko-KR');
+        const time = now.toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'});
+        
+        // 전송 내역에 추가
+        smsHistory.unshift({
+          receiver: receiver,
+          content: content,
+          date: date,
+          time: time
+        });
+        
+        renderHistory();
+        
+        // 실제로는 SMS API 호출
+        alert('문자가 전송되었습니다.');
+        contentEl.value = '';
+        templateEl.value = '';
+        updateCount();
+      }
+    });
+    
+    // SMS 삭제 (전역 함수)
+    window.deleteSms = (idx) => {
+      if(confirm('이 문자 내역을 삭제하시겠습니까?')){
+        smsHistory.splice(idx, 1);
+        renderHistory();
+      }
+    };
+    
+    updateCount();
+    renderHistory();
+  })();
+</script>
+</body>
+</html>

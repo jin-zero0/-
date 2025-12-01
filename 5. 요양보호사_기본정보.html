@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>효자손 업무 프로그램 - 요양보호사관리</title>
+  <style>
+    :root{
+    --mint-50:#f8fafc;
+    --mint-100:#f1f5f9;
+    --mint-200:#e2e8f0;
+    --mint-300:#cbd5e1;
+    --mint-400:#94a3b8;
+    --mint-500:#64748b;
+    --mint-600:#475569;
+    --ink-900:#111827;
+    --ink-700:#374151;
+    --ink-500:#6b7280;
+    --line:#e5e7eb;
+    --white:#ffffff;
+    --bg:#e5e7eb;
+    --warn:#ffb020;
+    --ok:#28a745;
+    --danger:#e34d4d;
+    --radius-xl:18px;
+    --radius-lg:12px;
+    --radius-md:10px;
+    --shadow-1:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(100,116,139,.06);
+    --shadow-2:0 2px 8px rgba(0,0,0,.05),0 10px 32px rgba(100,116,139,.10);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+  body{
+    margin:0; font-family:"Pretendard","Noto Sans KR",system-ui,AppleSDGothicNeo,Segoe UI,Roboto,sans-serif;
+    color:var(--ink-900); background:#e5e7eb; padding:16px;
+  }
+  .app{max-width:1920px; width:100%; min-height:1080px; margin:0 auto; padding:12px; border-radius:var(--radius-xl); background:var(--white); box-shadow:var(--shadow-2);} 
+  /* Top bar */
+  .topbar{display:flex; flex-direction:column; gap:10px; padding:8px 12px 0 12px; border-bottom:1px solid var(--line)}
+  .topbar-row{display:flex; gap:10px; align-items:center; width:100%}
+  .title{font-weight:800; font-size:18px; letter-spacing:-.2px; display:flex; align-items:center; gap:10px}
+  .title .badge{background:var(--mint-200); color:var(--ink-700); padding:6px 10px; border-radius:999px; font-size:12px}
+  .searchbar{margin-left:auto; display:flex; gap:8px}
+  .input,.select{border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--white)}
+  .btn{border:0; background:var(--mint-500); color:#fff; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600; box-shadow:var(--shadow-1)}
+  .btn.secondary{background:var(--mint-200); color:var(--ink-700)}
+  .btn.ghost{background:transparent; color:var(--ink-700); border:1px solid var(--line)}
+  .btn:active{transform:translateY(1px)}
+  
+  /* Top Navigation Menu */
+  .top-nav{display:flex; gap:4px; padding:8px 0 10px 0; overflow-x:auto; width:100%}
+  .top-nav::-webkit-scrollbar{height:4px}
+  .top-nav::-webkit-scrollbar-track{background:transparent}
+  .top-nav::-webkit-scrollbar-thumb{background:var(--mint-300); border-radius:2px}
+  .top-nav-item{padding:8px 14px; border-radius:999px; background:transparent; border:1px solid var(--line); color:var(--ink-700); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all 0.2s ease}
+  .top-nav-item:hover{background:var(--mint-50); border-color:var(--mint-300)}
+  .top-nav-item.active{background:var(--mint-500); color:#fff; border-color:transparent}
+
+  /* Layout */
+  .layout{display:grid; grid-template-columns: 320px 1fr; gap:12px; padding-top:12px}
+
+  /* Leftbar (sidebar nav) */
+  .leftbar{display:none}
+
+  /* Right detail */
+  .detail{display:flex; flex-direction:column; gap:12px; overflow-y:auto; max-height:calc(100vh - 200px); padding-right:8px}
+  .detail::-webkit-scrollbar{width:6px}
+  .detail::-webkit-scrollbar-track{background:transparent}
+  .detail::-webkit-scrollbar-thumb{background:var(--mint-300); border-radius:3px}
+    .tabs{display:flex; gap:8px; padding:12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:5}
+  .tab{padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--mint-50); color:var(--ink-700); cursor:pointer; user-select:none; font-size:13px; font-weight:600}
+  .tab.active{background:var(--mint-500); color:#fff; border-color:transparent}
+  .card{border:1px solid var(--line); border-radius:var(--radius-lg); padding:12px; background:var(--white); box-shadow:var(--shadow-1)}
+
+  .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:8px}
+  .field{grid-column: span 3; display:flex; flex-direction:column; gap:4px}
+  .field.w-4{grid-column: span 4}
+  .field.w-6{grid-column: span 6}
+  .field.w-7{grid-column: span 7}
+  .field.w-9{grid-column: span 9}
+  .field.w-12{grid-column: span 12}
+  .label{font-size:11px; color:var(--ink-500)}
+  .control{display:flex; gap:8px; align-items:center}
+  .control input,.control select,.control textarea{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--white)}
+  textarea{min-height:72px; resize:vertical}
+
+  .section-title{font-weight:800; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px}
+  .pill{background:var(--mint-100); color:var(--ink-700); padding:6px 10px; border-radius:999px; font-size:12px}
+
+  .toolbar{display:flex; gap:8px}
+
+  /* Footer bar */
+  .footer{display:flex; gap:10px; justify-content:flex-end; padding:12px 0 0 0; border-top:1px solid var(--line);} 
+
+  /* Tiny helper */
+  .helper{font-size:12px; color:var(--ink-500)}
+  /* Grouped layout for Basic Info */
+  .rows-4{display:flex; flex-direction:column; gap:12px}
+  .row{display:grid; gap:12px}
+  .row.three{grid-template-columns:repeat(3,1fr)}
+  .row.two{grid-template-columns:repeat(2,1fr)}
+  .row.one{grid-template-columns:1fr}
+  .group{border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--white); padding:12px}
+  .group .head{font-weight:800; color:var(--ink-700); margin-bottom:8px; display:flex; align-items:center; gap:8px}
+  .group .head::before{content:""; width:6px; height:6px; border-radius:999px; background:#6b7280}
+  .group-column{display:flex; flex-direction:column; gap:12px}
+  .ins-table-wrap{border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden}
+  .ins-table{width:100%; border-collapse:separate; border-spacing:0}
+  .ins-table thead{background:var(--mint-600); color:#fff}
+  .ins-table th{padding:10px 12px; text-align:center; font-size:12px; letter-spacing:-0.2px}
+  .ins-table td{padding:8px; background:#fff; border-top:1px solid var(--line); vertical-align:middle}
+  .ins-table tr:first-child td{border-top:none}
+  .ins-table input{width:100%; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:13px}
+  .dual-input{display:flex; flex-direction:column; gap:6px}
+  .dual-input input[type="date"]{min-height:34px}
+  .ins-meta{font-size:13px; font-weight:600; color:var(--ink-700); text-align:center}
+  /* Beneficiary mid-list */
+  .midlist{border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--white); box-shadow:var(--shadow-1); padding:12px; display:flex; flex-direction:column; gap:10px; min-height:0}
+  .midlist .head{display:flex; align-items:center; justify-content:space-between}
+  .midlist .head strong{font-size:14px}
+  .midlist .search{display:flex; gap:8px; align-items:center; flex-wrap:nowrap}
+  .midlist input[type="text"]{height:34px; border:1px solid var(--line); border-radius:10px; padding:0 10px; width:100%; background:#fff; font-size:13px}
+  .midlist .search .btn{height:34px; padding:0 12px; border-radius:10px}
+  .midlist .list{min-height:0; overflow:auto; max-height:calc(1080px - 230px); display:grid; gap:6px}
+  .midlist .item{display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fafafa; cursor:pointer}
+  .midlist .item:hover{background:var(--mint-50)}
+  .midlist .item.active{outline:2px solid var(--mint-400)}
+  .midlist .txt{min-width:0; display:flex; flex-direction:column; gap:2px}
+  .midlist .nm{font-weight:800; font-size:14px; letter-spacing:-.2px}
+  .midlist .sub{font-size:12px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .midlist .meta{margin-left:auto; display:flex; align-items:center; gap:6px}
+  .chip{display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid var(--line); background:#fff}
+  .chip.grade{background:var(--mint-100); color:var(--ink-700); border-color:var(--mint-300)}
+  .chip.status{background:#fff; color:var(--ink-700); border-color:var(--mint-200); font-size:10px}
+
+  /* 반응형 레이아웃 */
+  @media (max-width: 1400px) {
+    .layout{grid-template-columns: 280px 1fr}
+  }
+
+  @media (max-width: 1200px) {
+    body{padding:8px}
+    .app{border-radius:12px; padding:8px}
+    .layout{grid-template-columns: 1fr; gap:10px}
+    .topbar-row{flex-wrap:wrap; gap:8px}
+    .searchbar{width:100%; margin-left:0}
+    .row.two{grid-template-columns:1fr}
+    .row.three{grid-template-columns:1fr 1fr}
+    .top-nav{gap:3px}
+    .top-nav-item{padding:6px 12px; font-size:12px}
+  }
+
+  @media (max-width: 860px) {
+    .layout{grid-template-columns: 1fr}
+    .midlist{order:2}
+    .detail{order:1; max-height:calc(100vh - 250px)}
+    .row.three{grid-template-columns:1fr}
+    .grid{grid-template-columns:repeat(6,1fr)}
+    .field{grid-column: span 6}
+    .field.w-4{grid-column: span 6}
+    .field.w-6{grid-column: span 6}
+    .field.w-7{grid-column: span 6}
+    .top-nav-item{padding:6px 10px; font-size:11.5px}
+  }
+
+  @media (max-width: 600px) {
+    body{padding:4px}
+    .app{border-radius:8px; padding:6px}
+    .topbar{padding:6px 8px 0 8px}
+    .topbar-row{flex-direction:column; align-items:flex-start}
+    .title{font-size:16px}
+    .searchbar{flex-direction:column; width:100%; margin-left:0}
+    .searchbar .input,.searchbar .select{width:100%}
+    .top-nav{gap:3px; padding:6px 0 8px 0}
+    .top-nav-item{padding:5px 10px; font-size:11px}
+    .tabs{gap:4px}
+    .tab{padding:6px 10px; font-size:11px}
+    .detail{max-height:calc(100vh - 300px)}
+    .grid{grid-template-columns:1fr}
+    .field{grid-column: span 12}
+  }
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="요양보호사관리">
+  <div class="topbar">
+    <div class="topbar-row">
+    <div class="title">효자손 업무 프로그램 - 요양보호사관리</div>
+    <div class="searchbar">
+      <select class="select" aria-label="근무상태">
+        <option>전체</option>
+        <option>근무중</option>
+        <option>휴직중</option>
+        <option>퇴직</option>
+      </select>
+      <input class="input" placeholder="이름/연락처 검색" />
+      <button class="btn">검색</button>
+      <button class="btn secondary">신규등록</button>
+    </div>
+    </div>
+
+    <nav class="top-nav">
+      <button class="top-nav-item">수급자관리</button>
+      <button class="top-nav-item active">요양보호사관리</button>
+      <button class="top-nav-item">라운딩관리</button>
+      <button class="top-nav-item">급여관리</button>
+      <button class="top-nav-item">복지용구</button>
+      <button class="top-nav-item">본인부담금관리</button>
+      <button class="top-nav-item">문서/서식관리</button>
+      <button class="top-nav-item">공단자료연계</button>
+      <button class="top-nav-item">통계/리포트</button>
+      <button class="top-nav-item">공지사항</button>
+      <button class="top-nav-item">설정</button>
+        </nav>
+  </div>
+
+  <div class="layout">
+    <!-- Middle: Caregiver List -->
+    <aside class="midlist" aria-label="요양보호사 목록">
+      <div class="head">
+        <strong>요양보호사 목록</strong>
+        <span class="pill" id="careTotal"><em>총</em> 0명</span>
+      </div>
+      <div class="search">
+        <input id="careQuery" type="text" placeholder="이름/생년월일 검색" aria-label="요양보호사 검색" />
+        <button id="careClear" class="btn secondary" style="height:32px; padding:0 10px">전체</button>
+        </div>
+      <div id="careList" class="list" role="listbox" aria-label="요양보호사 리스트"></div>
+    </aside>
+
+    <!-- Right: Detail -->
+    <section class="detail">
+      <div class="card">
+        <div class="section-title"><span>인적사항 · 기본정보</span></div>
+        <div class="footer" style="margin-bottom:12px;">
+          <button class="btn ghost">취소</button>
+          <button class="btn">저장</button>
+        </div>
+
+        <div class="rows-4">
+          <!-- 1행: 인적사항, 자격증 정보 (왼쪽) / 근무·계약 정보 (오른쪽) -->
+          <div class="row two" style="grid-template-columns: 1fr 1.4fr;">
+            <div class="group-column">
+              <!-- 인적사항 -->
+              <div class="group">
+                <div class="head">인적사항</div>
+                <div class="grid">
+                  <div class="field w-6"><span class="label">성명(별칭)</span><div class="control"><input id="cgName" placeholder="홍길동 / 별칭" /></div></div>
+                  <div class="field w-5"><span class="label">주민등록번호</span><div class="control"><input id="cgRid" placeholder="000000-0000000" maxlength="14" /></div></div>
+                  <div class="field w-1"><span class="label">외국국적자</span><div class="control"><label style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" id="cgForeigner" style="flex:none"> <span style="font-size:11px">해당</span></label></div></div>
+                  <div class="field w-6"><span class="label">생년월일</span><div class="control"><input id="cgBirth" type="date" /></div></div>
+                  <div class="field w-3"><span class="label">성별</span><div class="control"><select id="cgGender"><option>여</option><option>남</option></select></div></div>
+                  <div class="field w-3"><span class="label">연령</span><div class="control"><input id="cgAge" placeholder="만 65세" readonly /></div></div>
+                  <div class="field w-6"><span class="label">이메일</span><div class="control"><input id="cgEmail" placeholder="name@example.com" /></div></div>
+                  <div class="field w-6"><span class="label">휴대전화</span><div class="control"><input id="cgPhone" placeholder="010-0000-0000" /></div></div>
+                  <div class="field w-12"><span class="label">우편번호</span><div class="control"><input id="cgZip" style="width:120px; flex:none" /><button class="btn ghost" type="button">검색</button></div></div>
+                  <div class="field w-12"><span class="label">주소</span><div class="control"><input id="cgAddr" placeholder="도로명 주소" /></div></div>
+                  <div class="field w-12"><span class="label">상세주소</span><div class="control"><input id="cgAddrDetail" placeholder="동/호수 등" /></div></div>
+                </div>
+              </div>
+              <!-- 자격증 정보 -->
+              <div class="group">
+                <div class="head">자격증 정보</div>
+                <div class="grid">
+                  <div class="field w-6"><span class="label">자격증종류</span><div class="control"><select id="cgLicenseType"><option>요양보호사 1급</option><option>요양보호사 2급</option><option>간호조무사</option></select></div></div>
+                  <div class="field w-6"><span class="label">증번호</span><div class="control"><input id="cgLicenseNo" placeholder="예: 2009-1012100" /></div></div>
+                  <div class="field w-6"><span class="label">발급일</span><div class="control"><input id="cgLicenseDate" type="date" /></div></div>
+                  <div class="field w-6"><span class="label">검진만료</span><div class="control"><input id="cgHealthExp" type="date" /></div></div>
+                  <div class="field w-6"><span class="label">업무</span><div class="control"><select id="cgJob"><option>일반요양</option><option>목욕</option><option>치매전담</option><option>방문목욕(차량)</option></select></div></div>
+                  <div class="field w-6"><span class="label">경력</span><div class="control"><input id="cgCareer" placeholder="예: 03년 02월" /></div></div>
+                  <div class="field w-12" style="grid-column: span 12; margin-top:8px; padding-top:12px; border-top:1px solid var(--line);"><span class="label" style="font-weight:600; margin-bottom:8px; display:block; font-size:12px;">요양보호사 폴더함</span></div>
+                  <div class="field w-12" style="grid-column: span 12;">
+                    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; font-size:11px;">
+                      <div style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--mint-50);">
+                        <span>📄</span>
+                        <span style="flex:1;">자격증</span>
+                        <button class="btn ghost" style="padding:2px 8px; font-size:10px; height:auto;">보기</button>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--mint-50);">
+                        <span>📄</span>
+                        <span style="flex:1;">근로계약서</span>
+                        <button class="btn ghost" style="padding:2px 8px; font-size:10px; height:auto;">보기</button>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--mint-50);">
+                        <span>📄</span>
+                        <span style="flex:1;">건강검진자료</span>
+                        <button class="btn ghost" style="padding:2px 8px; font-size:10px; height:auto;">보기</button>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--mint-50);">
+                        <span>📄</span>
+                        <span style="flex:1;">급여통장사본</span>
+                        <button class="btn ghost" style="padding:2px 8px; font-size:10px; height:auto;">보기</button>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--mint-50);">
+                        <span>📄</span>
+                        <span style="flex:1;">주민등록증</span>
+                        <button class="btn ghost" style="padding:2px 8px; font-size:10px; height:auto;">보기</button>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--mint-50);">
+                        <span>📄</span>
+                        <span style="flex:1;">사직서</span>
+                        <button class="btn ghost" style="padding:2px 8px; font-size:10px; height:auto;">보기</button>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--mint-50);">
+                        <span>📄</span>
+                        <span style="flex:1;">서약서</span>
+                        <button class="btn ghost" style="padding:2px 8px; font-size:10px; height:auto;">보기</button>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--mint-50);">
+                        <span>📄</span>
+                        <span style="flex:1;">학대경력조회서류</span>
+                        <button class="btn ghost" style="padding:2px 8px; font-size:10px; height:auto;">보기</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 근무·계약 정보 -->
+            <div class="group">
+              <div class="head">근무 · 계약 정보</div>
+              <div class="grid">
+                <div class="field w-3"><span class="label">현상태</span><div class="control"><select id="cgStatus"><option>근무중</option><option>휴직중</option><option>퇴직중</option></select></div></div>
+                <div class="field w-3"><span class="label">급여형태</span><div class="control"><select id="cgPayType"><option>시급적용</option><option>월급적용</option></select></div></div>
+                <div class="field w-1"><span class="label">가산</span><div class="control"><label style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" id="cgPayBonus" style="flex:none"> <span style="font-size:10px">해당</span></label></div></div>
+                <div class="field w-1"><span class="label">가족</span><div class="control"><label style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" id="cgIsFamily" style="flex:none"> <span style="font-size:10px">해당</span></label></div></div>
+                <div class="field w-3"><span class="label">금액</span><div class="control"><input id="cgPayAmount" placeholder="예: 12,000원" /></div></div>
+                <div class="field w-4"><span class="label">급여계좌 은행</span><div class="control"><select id="cgPayBank"><option>선택</option><option>국민은행</option><option>신한은행</option><option>우리은행</option><option>하나은행</option><option>NH농협은행</option><option>IBK기업은행</option><option>카카오뱅크</option><option>토스뱅크</option><option>SC제일은행</option><option>한국씨티은행</option><option>케이뱅크</option><option>새마을금고</option><option>신협</option><option>우체국</option><option>기타</option></select></div></div>
+                <div class="field w-4"><span class="label">급여계좌 번호</span><div class="control"><input id="cgPayAccount" placeholder="계좌번호" /></div></div>
+                <div class="field w-6"><span class="label">입사일</span><div class="control"><input id="cgJoinDate" type="date" /></div></div>
+                <div class="field w-6"><span class="label">퇴사일자</span><div class="control"><input id="cgResignDate" type="date" /></div></div>
+                <div class="field w-12" style="grid-column: span 12; margin-top:8px; padding-top:12px; border-top:1px solid var(--line);"><span class="label" style="font-weight:600; margin-bottom:8px; display:block">별도근무업장</span></div>
+                <div class="field w-6"><span class="label">다른 센터 근무</span><div class="control"><label style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><input type="checkbox" id="cgOtherCenterWork" style="flex:none"></label><input id="cgOtherCenterName" placeholder="센터명" style="margin-top:4px" disabled /></div></div>
+                <div class="field w-3"><span class="label">담당자 이름</span><div class="control"><input id="cgOtherCenterManager" placeholder="이름" disabled /></div></div>
+                <div class="field w-3"><span class="label">담당자 연락처</span><div class="control"><input id="cgOtherCenterManagerPhone" placeholder="010-0000-0000" disabled /></div></div>
+                <div class="field w-12" style="grid-column: span 12; margin-top:8px; padding-top:12px; border-top:1px solid var(--line);"><span class="label" style="font-weight:600; margin-bottom:8px; display:block">이력</span></div>
+                <div class="field w-6"><span class="label">우리 센터 근무 이력</span><div class="control"><input id="cgOurCenterHistory" placeholder="예: 2020.01 ~ 2022.03, 2023.05 ~ 현재" /></div></div>
+                <div class="field w-6"><span class="label">다른 센터 근무 이력</span><div class="control"><input id="cgOtherCenterHistory" placeholder="예: 2018.03 ~ 2019.12 (OO센터)" /></div></div>
+                <div class="field w-6"><span class="label">퇴직금산정일자</span><div class="control"><input id="cgRetireCalc" type="date" /></div></div>
+                <div class="field w-6"><span class="label">소득형태</span><div class="control"><select id="cgIncomeType"><option>갑종근로소득</option><option>기타소득</option></select></div></div>
+                <div class="field w-12" style="grid-column: span 12; margin-top:8px; padding-top:12px; border-top:1px solid var(--line);"><span class="label" style="font-weight:600; margin-bottom:8px; display:block">수당 정보</span></div>
+                <div class="field w-6"><span class="label">퇴직연금</span><div class="control"><input id="cgRetirementPension" placeholder="예: 500,000원" /></div></div>
+                <div class="field w-6"><span class="label">특별수당</span><div class="control"><input id="cgSpecialAllowance" placeholder="예: 100,000원" /></div></div>
+                <div class="field w-6"><span class="label">장기근속</span><div class="control"><input id="cgLongService" placeholder="예: 200,000원" /></div></div>
+                <div class="field w-6"><span class="label">중증가산</span><div class="control"><input id="cgSevereCareBonus" placeholder="예: 150,000원" /></div></div>
+                <div class="field w-12" style="grid-column: span 12; margin-top:8px; padding-top:12px; border-top:1px solid var(--line);"><span class="label" style="font-weight:600; margin-bottom:8px; display:block">간병비 관리 (개별지급)</span></div>
+                <div class="field w-12" style="grid-column: span 12;">
+                  <div style="border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden;">
+                    <table style="width:100%; border-collapse:collapse; background:var(--white);">
+                      <thead>
+                        <tr style="background:var(--mint-100);">
+                          <th style="padding:10px 12px; text-align:center; font-size:12px; font-weight:600; border-bottom:1px solid var(--line);">구분</th>
+                          <th style="padding:10px 12px; text-align:center; font-size:12px; font-weight:600; border-bottom:1px solid var(--line); border-left:1px solid var(--line);">시급</th>
+                          <th style="padding:10px 12px; text-align:center; font-size:12px; font-weight:600; border-bottom:1px solid var(--line); border-left:1px solid var(--line);">일수</th>
+                          <th style="padding:10px 12px; text-align:center; font-size:12px; font-weight:600; border-bottom:1px solid var(--line); border-left:1px solid var(--line);">
+                            <div style="display:flex; flex-direction:column; gap:6px; padding:0 4px;">
+                              <div style="display:flex; gap:4px; justify-content:center; align-items:center;">
+                                <select id="cgCarePaymentYear" style="font-size:11px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; width:70px;"></select>
+                                <span style="font-size:11px;">년</span>
+                                <select id="cgCarePaymentMonth" style="font-size:11px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; width:60px;"></select>
+                                <span style="font-size:11px;">월</span>
+                              </div>
+                              <div style="display:flex; gap:6px; justify-content:center; font-size:11px;">
+                                <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="radio" name="cgCarePaymentMethod" value="direct" style="cursor:pointer;"> 보호자지급</label>
+                                <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="radio" name="cgCarePaymentMethod" value="center" style="cursor:pointer;"> 센터지급</label>
+                              </div>
+                              <span style="font-size:11px; color:var(--ink-500);">월별 총액</span>
+                            </div>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td style="padding:10px 12px; text-align:center; font-size:13px; font-weight:600; border-bottom:1px solid var(--line);">평일</td>
+                          <td style="padding:8px 12px; border-left:1px solid var(--line); border-bottom:1px solid var(--line);"><input id="cgWeekdayHourlyRate" type="text" placeholder="예: 12,000원" style="width:100%; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:13px;" /></td>
+                          <td style="padding:8px 12px; border-left:1px solid var(--line); border-bottom:1px solid var(--line);"><input id="cgWeekdayDays" type="text" placeholder="예: 10일" style="width:100%; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:13px;" /></td>
+                          <td rowspan="2" style="padding:8px 12px; border-left:1px solid var(--line); border-bottom:1px solid var(--line); vertical-align:middle; text-align:center;"><input id="cgMonthlyTotal" type="text" placeholder="예: 500,000원" readonly style="width:100%; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:13px; font-weight:600; background:var(--mint-50);" /></td>
+                        </tr>
+                        <tr>
+                          <td style="padding:10px 12px; text-align:center; font-size:13px; font-weight:600; border-bottom:1px solid var(--line);">주말</td>
+                          <td style="padding:8px 12px; border-left:1px solid var(--line); border-bottom:1px solid var(--line);"><input id="cgWeekendHourlyRate" type="text" placeholder="예: 15,000원" style="width:100%; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:13px;" /></td>
+                          <td style="padding:8px 12px; border-left:1px solid var(--line); border-bottom:1px solid var(--line);"><input id="cgWeekendDays" type="text" placeholder="예: 4일" style="width:100%; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:13px;" /></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4행: 4대보험 -->
+          <div class="row one">
+            <div class="group" style="width:100%">
+              <div class="head">4대보험관리</div>
+              <div class="ins-table-wrap">
+                <table class="ins-table">
+                  <thead>
+                    <tr>
+                      <th>사원명</th>
+                      <th>주민등록번호</th>
+                      <th>급여형태</th>
+                      <th>연금취득/상실</th>
+                      <th>건강취득/상실</th>
+                      <th>고용취득/상실</th>
+                      <th>산재취득/상실</th>
+                      <th>퇴직가입/탈퇴</th>
+                      <th>근로소득형태</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div id="insNameText" class="ins-meta">-</div></td>
+                      <td><div id="insRidText" class="ins-meta">-</div></td>
+                      <td><div id="insPayTypeText" class="ins-meta">-</div></td>
+                      <td>
+                        <div class="dual-input">
+                          <input id="pensionJoin" type="date" />
+                          <input id="pensionEnd" type="date" />
+                        </div>
+                      </td>
+                      <td>
+                        <div class="dual-input">
+                          <input id="healthJoin" type="date" />
+                          <input id="healthEnd" type="date" />
+                        </div>
+                      </td>
+                      <td>
+                        <div class="dual-input">
+                          <input id="employmentJoin" type="date" />
+                          <input id="employmentEnd" type="date" />
+                        </div>
+                      </td>
+                      <td>
+                        <div class="dual-input">
+                          <input id="industrialJoin" type="date" />
+                          <input id="industrialEnd" type="date" />
+                        </div>
+                      </td>
+                      <td>
+                        <div class="dual-input">
+                          <input id="retireJoin" type="date" />
+                          <input id="retireEnd" type="date" />
+                        </div>
+                      </td>
+                      <td><input id="incomeForm" placeholder="예: 갑종근로소득" /></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5행: 의무교육 -->
+          <div class="row one">
+            <div class="group" style="width:100%">
+              <div class="head">의무교육관리</div>
+              <div class="grid">
+                <div class="field w-6"><span class="label"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="edu-check"> 인지지원교육</label></span><div class="control"><input type="date" class="edu-date" disabled /></div></div>
+                <div class="field w-6"><span class="label"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="edu-check"> 치매교육</label></span><div class="control"><input type="date" class="edu-date" disabled /></div></div>
+                <div class="field w-6"><span class="label"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="edu-check"> 보수교육</label></span><div class="control"><input type="date" class="edu-date" disabled /></div></div>
+                <div class="field w-6"><span class="label"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="edu-check"> 기타교육</label></span><div class="control"><input type="date" class="edu-date" disabled /></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6행: 참고사항 -->
+          <div class="row one">
+            <div class="group" style="width:100%">
+              <div class="head">참고사항</div>
+              <div class="grid">
+                <div class="field w-12"><span class="label">메모</span><div class="control"><textarea id="cgMemo" placeholder="특이사항, 전달사항 등"></textarea></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </div>
+
+  <script>
+  // Top navigation menu interaction
+    (function(){
+    const navItems = document.querySelectorAll('.top-nav-item');
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+    })();
+
+
+  // Education checkbox toggle
+  document.querySelectorAll('.edu-check').forEach((cb, idx) => {
+    const input = document.querySelectorAll('.edu-date')[idx];
+    const sync = () => input && (input.disabled = !cb.checked);
+    cb.addEventListener('change', sync);
+    sync();
+  });
+
+  // Sample caregiver data (80명)
+  const caregivers = [
+    {name:"강동숙", birth:"1955-04-19", age:70, rid:"550419-2461011", phone:"010-6351-0393", addr:"서울 양천구 목동로 45", license:"2009-1012100", licenseDate:"2009-03-11", healthExp:"2026-03-01", foreign:false, job:"일반요양", status:"근무중", join:"2025-10-22", career:"00년 10월", gender:"여"},
+    {name:"강연자", birth:"1956-06-27", age:68, rid:"560627-1234567", phone:"010-2222-3333", addr:"서울 구로구 디지털로 100", license:"2011-2222000", licenseDate:"2011-05-10", healthExp:"2026-06-01", foreign:false, job:"목욕", status:"근무중", join:"2025-10-28", career:"00년 10월", gender:"여"},
+    {name:"이정훈", birth:"1972-03-05", age:53, rid:"720305-1234567", phone:"010-5555-7890", addr:"경기도 부천시 중동로 101", license:"2012-0007788", licenseDate:"2012-09-12", healthExp:"2025-09-11", foreign:false, job:"방문목욕", status:"휴직중", join:"2021-01-05", career:"03년 01월", gender:"남"},
+    {name:"박수정", birth:"1965-08-22", age:60, rid:"650822-2234567", phone:"010-1111-2222", addr:"서울 양천구 중앙로 55", license:"2016-0000255", licenseDate:"2016-05-18", healthExp:"2026-05-17", foreign:false, job:"입주", status:"근무중", join:"2019-07-01", career:"05년 07월", gender:"여"},
+    {name:"김미숙", birth:"1958-02-14", age:67, rid:"580214-2234567", phone:"010-1234-5678", addr:"서울 강남구 테헤란로 123", license:"2010-0001234", licenseDate:"2010-04-15", healthExp:"2026-02-14", foreign:false, job:"일반요양", status:"근무중", join:"2018-03-10", career:"07년 03월", gender:"여"},
+    {name:"이영희", birth:"1960-07-25", age:65, rid:"600725-2234567", phone:"010-2345-6789", addr:"서울 송파구 올림픽로 456", license:"2012-0002345", licenseDate:"2012-06-20", healthExp:"2026-07-25", foreign:false, job:"목욕", status:"근무중", join:"2019-05-15", career:"06년 05월", gender:"여"},
+    {name:"박순자", birth:"1954-11-08", age:71, rid:"541108-2234567", phone:"010-3456-7890", addr:"경기도 성남시 분당구 정자로 789", license:"2008-0003456", licenseDate:"2008-09-10", healthExp:"2025-11-08", foreign:false, job:"치매전담", status:"근무중", join:"2017-02-20", career:"08년 02월", gender:"여"},
+    {name:"최명자", birth:"1957-09-30", age:68, rid:"570930-1234567", phone:"010-4567-8901", addr:"인천 미추홀구 주승로 321", license:"2011-0004567", licenseDate:"2011-08-25", healthExp:"2026-09-30", foreign:false, job:"일반요양", status:"근무중", join:"2020-01-10", career:"05년 01월", gender:"여"},
+    {name:"정금순", birth:"1962-03-17", age:63, rid:"620317-2234567", phone:"010-5678-9012", addr:"서울 강서구 곰달래로 654", license:"2014-0005678", licenseDate:"2014-05-12", healthExp:"2026-03-17", foreign:false, job:"입주", status:"근무중", join:"2021-06-01", career:"04년 06월", gender:"여"},
+    {name:"한옥자", birth:"1959-12-05", age:66, rid:"591205-2234567", phone:"010-6789-0123", addr:"경기도 고양시 일산동구 정발산로 987", license:"2013-0006789", licenseDate:"2013-07-18", healthExp:"2025-12-05", foreign:false, job:"방문목욕", status:"근무중", join:"2018-09-15", career:"07년 09월", gender:"여"},
+    {name:"윤선희", birth:"1963-05-22", age:62, rid:"630522-2234567", phone:"010-7890-1234", addr:"서울 노원구 상계로 147", license:"2015-0007890", licenseDate:"2015-10-30", healthExp:"2026-05-22", foreign:false, job:"일반요양", status:"근무중", join:"2022-03-20", career:"03년 03월", gender:"여"},
+    {name:"장미영", birth:"1961-08-11", age:64, rid:"610811-2234567", phone:"010-8901-2345", addr:"서울 마포구 월드컵로 258", license:"2013-0008901", licenseDate:"2013-11-05", healthExp:"2025-08-11", foreign:false, job:"목욕", status:"근무중", join:"2019-11-10", career:"06년 11월", gender:"여"},
+    {name:"오영숙", birth:"1956-01-28", age:69, rid:"560128-2234567", phone:"010-9012-3456", addr:"경기도 수원시 영통구 광교로 369", license:"2010-0009012", licenseDate:"2010-12-20", healthExp:"2026-01-28", foreign:false, job:"치매전담", status:"근무중", join:"2017-07-05", career:"08년 07월", gender:"여"},
+    {name:"임춘자", birth:"1964-10-15", age:61, rid:"641015-2234567", phone:"010-0123-4567", addr:"서울 강동구 천호대로 741", license:"2016-0000123", licenseDate:"2016-03-08", healthExp:"2026-10-15", foreign:false, job:"일반요양", status:"근무중", join:"2020-08-25", career:"05년 08월", gender:"여"},
+    {name:"신경숙", birth:"1957-06-03", age:68, rid:"570603-2234567", phone:"010-1357-2468", addr:"인천 남동구 인주대로 852", license:"2011-0001357", licenseDate:"2011-09-14", healthExp:"2025-06-03", foreign:false, job:"입주", status:"근무중", join:"2018-12-01", career:"07년 12월", gender:"여"},
+    {name:"조영순", birth:"1960-04-19", age:65, rid:"600419-2234567", phone:"010-2468-1357", addr:"서울 서초구 서초대로 963", license:"2012-0002468", licenseDate:"2012-02-22", healthExp:"2026-04-19", foreign:false, job:"방문목욕", status:"휴직중", join:"2019-04-10", career:"06년 04월", gender:"여"},
+    {name:"홍금자", birth:"1955-09-27", age:70, rid:"550927-2234567", phone:"010-3579-2468", addr:"경기도 안양시 만안구 안양로 159", license:"2009-0003579", licenseDate:"2009-06-11", healthExp:"2025-09-27", foreign:false, job:"일반요양", status:"근무중", join:"2016-10-15", career:"09년 10월", gender:"여"},
+    {name:"구영순", birth:"1962-02-08", age:63, rid:"620208-2234567", phone:"010-4680-3579", addr:"서울 은평구 은평로 357", license:"2014-0004680", licenseDate:"2014-08-25", healthExp:"2026-02-08", foreign:false, job:"목욕", status:"근무중", join:"2021-02-20", career:"04년 02월", gender:"여"},
+    {name:"권순덕", birth:"1958-11-20", age:67, rid:"581120-2234567", phone:"010-5791-4680", addr:"경기도 용인시 기흥구 신갈로 468", license:"2010-0005791", licenseDate:"2010-04-30", healthExp:"2025-11-20", foreign:false, job:"치매전담", status:"근무중", join:"2017-05-12", career:"08년 05월", gender:"여"},
+    {name:"서영란", birth:"1963-07-14", age:62, rid:"630714-2234567", phone:"010-6802-5791", addr:"서울 관악구 관악로 579", license:"2015-0006802", licenseDate:"2015-11-18", healthExp:"2026-07-14", foreign:false, job:"일반요양", status:"근무중", join:"2022-01-05", career:"03년 01월", gender:"여"},
+    {name:"안명희", birth:"1961-12-31", age:64, rid:"611231-2234567", phone:"010-7913-6802", addr:"인천 부평구 부평대로 680", license:"2013-0007913", licenseDate:"2013-03-22", healthExp:"2025-12-31", foreign:false, job:"입주", status:"근무중", join:"2020-07-18", career:"05년 07월", gender:"여"},
+    {name:"노정숙", birth:"1959-05-06", age:66, rid:"590506-2234567", phone:"010-8024-7913", addr:"서울 종로구 세종대로 791", license:"2011-0008024", licenseDate:"2011-07-09", healthExp:"2026-05-06", foreign:false, job:"방문목욕", status:"근무중", join:"2018-08-22", career:"07년 08월", gender:"여"},
+    {name:"양순희", birth:"1964-08-23", age:61, rid:"640823-2234567", phone:"010-9135-8024", addr:"경기도 화성시 동탄대로 802", license:"2016-0009135", licenseDate:"2016-01-15", healthExp:"2026-08-23", foreign:false, job:"일반요양", status:"근무중", join:"2021-09-30", career:"04년 09월", gender:"여"},
+    {name:"하영희", birth:"1957-03-10", age:68, rid:"570310-2234567", phone:"010-0246-9135", addr:"서울 중랑구 망우로 913", license:"2011-0000246", licenseDate:"2011-10-28", healthExp:"2025-03-10", foreign:false, job:"목욕", status:"근무중", join:"2019-01-14", career:"06년 01월", gender:"여"},
+    {name:"문금순", birth:"1960-10-17", age:65, rid:"601017-2234567", phone:"010-1357-0246", addr:"경기도 평택시 평택로 024", license:"2012-0001357", licenseDate:"2012-05-03", healthExp:"2026-10-17", foreign:false, job:"치매전담", status:"근무중", join:"2020-04-08", career:"05년 04월", gender:"여"},
+    {name:"표명자", birth:"1963-01-29", age:62, rid:"630129-2234567", phone:"010-2468-1357", addr:"서울 도봉구 도봉로 135", license:"2015-0002468", licenseDate:"2015-09-12", healthExp:"2026-01-29", foreign:false, job:"일반요양", status:"근무중", join:"2022-06-25", career:"03년 06월", gender:"여"},
+    {name:"손순자", birth:"1958-07-04", age:67, rid:"580704-2234567", phone:"010-3579-2468", addr:"인천 연수구 송도과학로 246", license:"2010-0003579", licenseDate:"2010-12-07", healthExp:"2025-07-04", foreign:false, job:"입주", status:"근무중", join:"2017-11-19", career:"08년 11월", gender:"여"},
+    {name:"민영자", birth:"1962-04-12", age:63, rid:"620412-2234567", phone:"010-4680-3579", addr:"서울 강북구 삼양로 357", license:"2014-0004680", licenseDate:"2014-06-21", healthExp:"2026-04-12", foreign:false, job:"방문목욕", status:"휴직중", join:"2019-10-03", career:"06년 10월", gender:"여"},
+    {name:"배순희", birth:"1956-11-25", age:69, rid:"561125-2234567", phone:"010-5791-4680", addr:"경기도 의정부시 평화로 468", license:"2010-0005791", licenseDate:"2010-02-14", healthExp:"2025-11-25", foreign:false, job:"일반요양", status:"근무중", join:"2016-12-28", career:"09년 12월", gender:"여"},
+    {name:"원옥순", birth:"1961-06-18", age:64, rid:"610618-2234567", phone:"010-6802-5791", addr:"서울 광진구 능동로 579", license:"2013-0006802", licenseDate:"2013-08-26", healthExp:"2025-06-18", foreign:false, job:"목욕", status:"근무중", join:"2020-02-11", career:"05년 02월", gender:"여"},
+    {name:"형금자", birth:"1964-09-02", age:61, rid:"640902-2234567", phone:"010-7913-6802", addr:"경기도 오산시 세마대로 680", license:"2016-0007913", licenseDate:"2016-04-09", healthExp:"2026-09-02", foreign:false, job:"치매전담", status:"근무중", join:"2021-05-17", career:"04년 05월", gender:"여"},
+    {name:"금영순", birth:"1959-02-16", age:66, rid:"590216-2234567", phone:"010-8024-7913", addr:"서울 동대문구 경동시장로 791", license:"2011-0008024", licenseDate:"2011-11-23", healthExp:"2026-02-16", foreign:false, job:"일반요양", status:"근무중", join:"2018-06-09", career:"07년 06월", gender:"여"},
+    {name:"황순덕", birth:"1963-05-30", age:62, rid:"630530-2234567", phone:"010-9135-8024", addr:"인천 계양구 계양대로 802", license:"2015-0009135", licenseDate:"2015-07-16", healthExp:"2026-05-30", foreign:false, job:"입주", status:"근무중", join:"2022-03-14", career:"03년 03월", gender:"여"},
+    {name:"견영희", birth:"1957-12-07", age:68, rid:"571207-2234567", phone:"010-0246-9135", addr:"경기도 안산시 단원구 광덕로 913", license:"2011-0000246", licenseDate:"2011-01-31", healthExp:"2025-12-07", foreign:false, job:"방문목욕", status:"근무중", join:"2019-07-26", career:"06년 07월", gender:"여"},
+    {name:"지명숙", birth:"1960-08-21", age:65, rid:"600821-2234567", phone:"010-1357-0246", addr:"서울 서대문구 연세로 024", license:"2012-0001357", licenseDate:"2012-09-04", healthExp:"2026-08-21", foreign:false, job:"일반요양", status:"근무중", join:"2020-11-12", career:"05년 11월", gender:"여"},
+    {name:"편순자", birth:"1962-01-13", age:63, rid:"620113-2234567", phone:"010-2468-1357", addr:"경기도 시흥시 시흥대로 135", license:"2014-0002468", licenseDate:"2014-10-19", healthExp:"2026-01-13", foreign:false, job:"목욕", status:"근무중", join:"2021-08-07", career:"04년 08월", gender:"여"},
+    {name:"성영자", birth:"1958-04-26", age:67, rid:"580426-2234567", phone:"010-3579-2468", addr:"서울 양천구 목동로 246", license:"2010-0003579", licenseDate:"2010-12-11", healthExp:"2025-04-26", foreign:false, job:"치매전담", status:"근무중", join:"2017-09-23", career:"08년 09월", gender:"여"},
+    {name:"엄금순", birth:"1964-10-09", age:61, rid:"641009-2234567", phone:"010-4680-3579", addr:"인천 서구 서곶로 357", license:"2016-0004680", licenseDate:"2016-02-28", healthExp:"2026-10-09", foreign:false, job:"일반요양", status:"근무중", join:"2021-12-16", career:"04년 12월", gender:"여"},
+    {name:"경순희", birth:"1956-03-24", age:69, rid:"560324-2234567", phone:"010-5791-4680", addr:"경기도 구리시 아차산로 468", license:"2010-0005791", licenseDate:"2010-05-17", healthExp:"2025-03-24", foreign:false, job:"입주", status:"근무중", join:"2016-08-30", career:"09년 08월", gender:"여"},
+    {name:"제명희", birth:"1961-07-11", age:64, rid:"610711-2234567", phone:"010-6802-5791", addr:"서울 강남구 강남대로 579", license:"2013-0006802", licenseDate:"2013-01-25", healthExp:"2025-07-11", foreign:false, job:"방문목욕", status:"휴직중", join:"2020-05-04", career:"05년 05월", gender:"여"},
+    {name:"탁영순", birth:"1963-11-28", age:62, rid:"631128-2234567", phone:"010-7913-6802", addr:"경기도 파주시 문산로 680", license:"2015-0007913", licenseDate:"2015-08-13", healthExp:"2026-11-28", foreign:false, job:"일반요양", status:"근무중", join:"2022-02-21", career:"03년 02월", gender:"여"},
+    {name:"국순덕", birth:"1959-06-15", age:66, rid:"590615-2234567", phone:"010-8024-7913", addr:"서울 영등포구 여의대로 791", license:"2011-0008024", licenseDate:"2011-10-06", healthExp:"2026-06-15", foreign:false, job:"목욕", status:"근무중", join:"2018-04-18", career:"07년 04월", gender:"여"},
+    {name:"어금자", birth:"1962-12-02", age:63, rid:"621202-2234567", phone:"010-9135-8024", addr:"인천 중구 제물포로 802", license:"2014-0009135", licenseDate:"2014-03-20", healthExp:"2026-12-02", foreign:false, job:"치매전담", status:"근무중", join:"2019-11-27", career:"06년 11월", gender:"여"},
+    {name:"음영희", birth:"1957-08-19", age:68, rid:"570819-2234567", phone:"010-0246-9135", addr:"경기도 이천시 이천로 913", license:"2011-0000246", licenseDate:"2011-06-02", healthExp:"2025-08-19", foreign:false, job:"일반요양", status:"근무중", join:"2017-12-14", career:"08년 12월", gender:"여"},
+    {name:"방옥자", birth:"1964-02-05", age:61, rid:"640205-2234567", phone:"010-1357-0246", addr:"서울 금천구 시흥대로 024", license:"2016-0001357", licenseDate:"2016-09-24", healthExp:"2026-02-05", foreign:false, job:"입주", status:"근무중", join:"2021-10-08", career:"04년 10월", gender:"여"},
+    {name:"김정숙", birth:"1960-05-22", age:65, rid:"600522-2234567", phone:"010-2468-1357", addr:"경기도 광명시 광명로 135", license:"2012-0002468", licenseDate:"2012-11-15", healthExp:"2026-05-22", foreign:false, job:"방문목욕", status:"근무중", join:"2020-01-22", career:"05년 01월", gender:"여"},
+    {name:"이옥순", birth:"1958-09-08", age:67, rid:"580908-2234567", phone:"010-3579-2468", addr:"서울 송파구 올림픽로 246", license:"2010-0003579", licenseDate:"2010-07-29", healthExp:"2025-09-08", foreign:false, job:"일반요양", status:"근무중", join:"2016-11-05", career:"09년 11월", gender:"여"},
+    {name:"박영자", birth:"1963-01-25", age:62, rid:"630125-2234567", phone:"010-4680-3579", addr:"인천 남동구 인주대로 357", license:"2015-0004680", licenseDate:"2015-04-07", healthExp:"2026-01-25", foreign:false, job:"목욕", status:"근무중", join:"2022-07-19", career:"03년 07월", gender:"여"},
+    {name:"최미영", birth:"1961-10-12", age:64, rid:"611012-2234567", phone:"010-5791-4680", addr:"경기도 부천시 중동로 468", license:"2013-0005791", licenseDate:"2013-12-18", healthExp:"2025-10-12", foreign:false, job:"치매전담", status:"근무중", join:"2020-09-03", career:"05년 09월", gender:"여"},
+    {name:"정수진", birth:"1957-04-29", age:68, rid:"570429-2234567", phone:"010-6802-5791", addr:"서울 강서구 곰달래로 579", license:"2011-0006802", licenseDate:"2011-02-12", healthExp:"2025-04-29", foreign:false, job:"일반요양", status:"근무중", join:"2017-06-28", career:"08년 06월", gender:"여"},
+    {name:"한지은", birth:"1964-08-16", age:61, rid:"640816-2234567", phone:"010-7913-6802", addr:"경기도 평택시 평택로 680", license:"2016-0007913", licenseDate:"2016-10-21", healthExp:"2026-08-16", foreign:false, job:"입주", status:"근무중", join:"2021-04-12", career:"04년 04월", gender:"여"},
+    {name:"윤혜진", birth:"1959-12-03", age:66, rid:"591203-2234567", phone:"010-8024-7913", addr:"서울 노원구 상계로 791", license:"2011-0008024", licenseDate:"2011-08-05", healthExp:"2026-12-03", foreign:false, job:"방문목욕", status:"휴직중", join:"2018-10-17", career:"07년 10월", gender:"여"},
+    {name:"장은정", birth:"1962-07-20", age:63, rid:"620720-2234567", phone:"010-9135-8024", addr:"인천 연수구 송도과학로 802", license:"2014-0009135", licenseDate:"2014-01-14", healthExp:"2026-07-20", foreign:false, job:"일반요양", status:"근무중", join:"2019-12-29", career:"06년 12월", gender:"여"},
+    {name:"오현주", birth:"1956-11-06", age:69, rid:"561106-2234567", phone:"010-0246-9135", addr:"경기도 의정부시 평화로 913", license:"2010-0000246", licenseDate:"2010-09-27", healthExp:"2025-11-06", foreign:false, job:"목욕", status:"근무중", join:"2016-03-16", career:"09년 03월", gender:"여"},
+    {name:"임소영", birth:"1963-03-23", age:62, rid:"630323-2234567", phone:"010-1357-0246", addr:"서울 강동구 천호대로 024", license:"2015-0001357", licenseDate:"2015-11-08", healthExp:"2026-03-23", foreign:false, job:"치매전담", status:"근무중", join:"2022-01-31", career:"03년 01월", gender:"여"},
+    {name:"신아름", birth:"1961-09-10", age:64, rid:"610910-2234567", phone:"010-2468-1357", addr:"경기도 용인시 기흥구 신갈로 135", license:"2013-0002468", licenseDate:"2013-05-22", healthExp:"2025-09-10", foreign:false, job:"일반요양", status:"근무중", join:"2020-08-14", career:"05년 08월", gender:"여"},
+    {name:"조민지", birth:"1958-02-27", age:67, rid:"580227-2234567", phone:"010-3579-2468", addr:"서울 관악구 관악로 246", license:"2010-0003579", licenseDate:"2010-12-16", healthExp:"2025-02-27", foreign:false, job:"입주", status:"근무중", join:"2017-05-25", career:"08년 05월", gender:"여"},
+    {name:"홍서연", birth:"1964-06-14", age:61, rid:"640614-2234567", phone:"010-4680-3579", addr:"인천 부평구 부평대로 357", license:"2016-0004680", licenseDate:"2016-02-03", healthExp:"2026-06-14", foreign:false, job:"방문목욕", status:"근무중", join:"2021-11-20", career:"04년 11월", gender:"여"},
+    {name:"구다은", birth:"1959-10-01", age:66, rid:"591001-2234567", phone:"010-5791-4680", addr:"서울 종로구 세종대로 468", license:"2011-0005791", licenseDate:"2011-07-19", healthExp:"2026-10-01", foreign:false, job:"일반요양", status:"근무중", join:"2018-02-07", career:"07년 02월", gender:"여"},
+    {name:"권예린", birth:"1962-01-18", age:63, rid:"620118-2234567", phone:"010-6802-5791", addr:"경기도 화성시 동탄대로 579", license:"2014-0006802", licenseDate:"2014-09-11", healthExp:"2026-01-18", foreign:false, job:"목욕", status:"근무중", join:"2019-09-24", career:"06년 09월", gender:"여"},
+    {name:"서채원", birth:"1957-05-05", age:68, rid:"570505-2234567", phone:"010-7913-6802", addr:"서울 중랑구 망우로 680", license:"2011-0007913", licenseDate:"2011-03-28", healthExp:"2025-05-05", foreign:false, job:"치매전담", status:"근무중", join:"2017-10-12", career:"08년 10월", gender:"여"},
+    {name:"안하늘", birth:"1963-08-22", age:62, rid:"630822-2234567", phone:"010-8024-7913", addr:"경기도 평택시 평택로 791", license:"2015-0008024", licenseDate:"2015-06-04", healthExp:"2026-08-22", foreign:false, job:"일반요양", status:"근무중", join:"2022-05-28", career:"03년 05월", gender:"여"},
+    {name:"노수빈", birth:"1961-12-09", age:64, rid:"611209-2234567", phone:"010-9135-8024", addr:"서울 도봉구 도봉로 802", license:"2013-0009135", licenseDate:"2013-10-17", healthExp:"2025-12-09", foreign:false, job:"입주", status:"근무중", join:"2020-06-11", career:"05년 06월", gender:"여"},
+    {name:"양지우", birth:"1958-04-26", age:67, rid:"580426-1234567", phone:"010-0246-9135", addr:"인천 연수구 송도과학로 913", license:"2010-0000246", licenseDate:"2010-08-30", healthExp:"2025-04-26", foreign:false, job:"방문목욕", status:"근무중", join:"2016-12-23", career:"09년 12월", gender:"남"},
+    {name:"하준서", birth:"1964-08-13", age:61, rid:"640813-1234567", phone:"010-1357-0246", addr:"서울 강북구 삼양로 024", license:"2016-0001357", licenseDate:"2016-04-13", healthExp:"2026-08-13", foreign:false, job:"일반요양", status:"근무중", join:"2021-07-05", career:"04년 07월", gender:"남"},
+    {name:"문도현", birth:"1959-11-30", age:66, rid:"591130-1234567", phone:"010-2468-1357", addr:"경기도 의정부시 평화로 135", license:"2011-0002468", licenseDate:"2011-01-26", healthExp:"2026-11-30", foreign:false, job:"목욕", status:"근무중", join:"2018-03-19", career:"07년 03월", gender:"남"},
+    {name:"표민준", birth:"1962-07-17", age:63, rid:"620717-1234567", phone:"010-3579-2468", addr:"서울 광진구 능동로 246", license:"2014-0003579", licenseDate:"2014-11-09", healthExp:"2026-07-17", foreign:false, job:"치매전담", status:"근무중", join:"2019-10-26", career:"06년 10월", gender:"남"},
+    {name:"손서준", birth:"1957-03-04", age:68, rid:"570304-1234567", phone:"010-4680-3579", addr:"경기도 오산시 세마대로 357", license:"2011-0004680", licenseDate:"2011-09-21", healthExp:"2025-03-04", foreign:false, job:"일반요양", status:"근무중", join:"2017-08-08", career:"08년 08월", gender:"남"},
+    {name:"민예준", birth:"1963-06-21", age:62, rid:"630621-1234567", phone:"010-5791-4680", addr:"서울 동대문구 경동시장로 468", license:"2015-0005791", licenseDate:"2015-02-15", healthExp:"2026-06-21", foreign:false, job:"입주", status:"근무중", join:"2022-04-02", career:"03년 04월", gender:"남"},
+    {name:"배지훈", birth:"1961-10-08", age:64, rid:"611008-1234567", phone:"010-6802-5791", addr:"인천 계양구 계양대로 579", license:"2013-0006802", licenseDate:"2013-07-03", healthExp:"2025-10-08", foreign:false, job:"방문목욕", status:"휴직중", join:"2020-12-15", career:"05년 12월", gender:"남"},
+    {name:"원현우", birth:"1958-02-25", age:67, rid:"580225-1234567", phone:"010-7913-6802", addr:"경기도 안산시 단원구 광덕로 680", license:"2010-0007913", licenseDate:"2010-05-18", healthExp:"2025-02-25", foreign:false, job:"일반요양", status:"근무중", join:"2016-09-11", career:"09년 09월", gender:"남"},
+    {name:"형준혁", birth:"1964-06-12", age:61, rid:"640612-1234567", phone:"010-8024-7913", addr:"서울 서대문구 연세로 791", license:"2016-0008024", licenseDate:"2016-12-25", healthExp:"2026-06-12", foreign:false, job:"목욕", status:"근무중", join:"2021-03-29", career:"04년 03월", gender:"남"},
+    {name:"금성민", birth:"1959-09-29", age:66, rid:"590929-1234567", phone:"010-9135-8024", addr:"경기도 시흥시 시흥대로 802", license:"2011-0009135", licenseDate:"2011-04-10", healthExp:"2026-09-29", foreign:false, job:"치매전담", status:"근무중", join:"2018-01-16", career:"07년 01월", gender:"남"},
+    {name:"황우진", birth:"1962-01-16", age:63, rid:"620116-1234567", phone:"010-0246-9135", addr:"서울 양천구 목동로 913", license:"2014-0000246", licenseDate:"2014-08-22", healthExp:"2026-01-16", foreign:false, job:"일반요양", status:"근무중", join:"2019-07-04", career:"06년 07월", gender:"남"},
+    {name:"견태현", birth:"1957-05-03", age:68, rid:"570503-1234567", phone:"010-1357-0246", addr:"인천 서구 서곶로 024", license:"2011-0001357", licenseDate:"2011-12-14", healthExp:"2025-05-03", foreign:false, job:"입주", status:"근무중", join:"2017-11-27", career:"08년 11월", gender:"남"},
+    {name:"지승현", birth:"1963-08-20", age:62, rid:"630820-1234567", phone:"010-2468-1357", addr:"경기도 구리시 아차산로 135", license:"2015-0002468", licenseDate:"2015-03-06", healthExp:"2026-08-20", foreign:false, job:"방문목욕", status:"근무중", join:"2022-02-13", career:"03년 02월", gender:"남"},
+    {name:"편건우", birth:"1961-12-07", age:64, rid:"611207-1234567", phone:"010-3579-2468", addr:"서울 강남구 강남대로 246", license:"2013-0003579", licenseDate:"2013-10-28", healthExp:"2025-12-07", foreign:false, job:"일반요양", status:"근무중", join:"2020-09-21", career:"05년 09월", gender:"남"},
+    {name:"성민석", birth:"1958-04-24", age:67, rid:"580424-1234567", phone:"010-4680-3579", addr:"경기도 파주시 문산로 357", license:"2010-0004680", licenseDate:"2010-06-11", healthExp:"2025-04-24", foreign:false, job:"목욕", status:"근무중", join:"2016-10-04", career:"09년 10월", gender:"남"},
+    {name:"엄준영", birth:"1964-08-11", age:61, rid:"640811-1234567", phone:"010-5791-4680", addr:"서울 영등포구 여의대로 468", license:"2016-0005791", licenseDate:"2016-01-23", healthExp:"2026-08-11", foreign:false, job:"치매전담", status:"근무중", join:"2021-06-18", career:"04년 06월", gender:"남"},
+    {name:"경동현", birth:"1959-11-28", age:66, rid:"591128-1234567", phone:"010-6802-5791", addr:"인천 중구 제물포로 579", license:"2011-0006802", licenseDate:"2011-09-15", healthExp:"2026-11-28", foreign:false, job:"일반요양", status:"근무중", join:"2018-04-07", career:"07년 04월", gender:"남"},
+    {name:"제윤호", birth:"1962-03-15", age:63, rid:"620315-1234567", phone:"010-7913-6802", addr:"경기도 이천시 이천로 680", license:"2014-0007913", licenseDate:"2014-07-02", healthExp:"2026-03-15", foreign:false, job:"입주", status:"근무중", join:"2019-12-25", career:"06년 12월", gender:"남"},
+    {name:"탁시우", birth:"1957-07-02", age:68, rid:"570702-1234567", phone:"010-8024-7913", addr:"서울 금천구 시흥대로 791", license:"2011-0008024", licenseDate:"2011-11-19", healthExp:"2025-07-02", foreign:false, job:"방문목욕", status:"근무중", join:"2017-02-10", career:"08년 02월", gender:"남"},
+    {name:"국하람", birth:"1963-10-19", age:62, rid:"631019-1234567", phone:"010-9135-8024", addr:"경기도 광명시 광명로 802", license:"2015-0009135", licenseDate:"2015-05-27", healthExp:"2026-10-19", foreign:false, job:"일반요양", status:"근무중", join:"2022-08-14", career:"03년 08월", gender:"남"},
+    {name:"어민규", birth:"1961-02-06", age:64, rid:"610206-1234567", phone:"010-0246-9135", addr:"서울 송파구 올림픽로 913", license:"2013-0000246", licenseDate:"2013-12-08", healthExp:"2026-02-06", foreign:false, job:"목욕", status:"근무중", join:"2020-10-30", career:"05년 10월", gender:"남"},
+    {name:"음지원", birth:"1958-05-23", age:67, rid:"580523-1234567", phone:"010-1357-0246", addr:"인천 남동구 인주대로 024", license:"2010-0001357", licenseDate:"2010-08-16", healthExp:"2025-05-23", foreign:false, job:"치매전담", status:"근무중", join:"2016-11-28", career:"09년 11월", gender:"남"},
+    {name:"방서율", birth:"1964-09-10", age:61, rid:"640910-1234567", phone:"010-2468-1357", addr:"경기도 부천시 중동로 135", license:"2016-0002468", licenseDate:"2016-03-31", healthExp:"2026-09-10", foreign:false, job:"일반요양", status:"근무중", join:"2021-01-23", career:"04년 01월", gender:"남"}
+  ];
+
+  const insuranceDefaults = {
+    payType: "시급적용",
+    pensionJoin: "2023-01-01",
+    pensionEnd: "2023-12-31",
+    healthJoin: "2023-01-05",
+    healthEnd: "2023-12-31",
+    employmentJoin: "2023-02-01",
+    employmentEnd: "",
+    industrialJoin: "2023-02-10",
+    industrialEnd: "",
+    retireJoin: "2023-03-01",
+    retireEnd: "",
+    incomeForm: "갑종근로소득"
+  };
+
+  // Render caregiver list
+  (function(){
+    const listEl = document.getElementById('careList');
+    const totalEl = document.getElementById('careTotal');
+    const qEl = document.getElementById('careQuery');
+    const clr = document.getElementById('careClear');
+    if(!listEl) return;
+    
+    function render(list){
+      listEl.innerHTML = '';
+      list.forEach((p) => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.setAttribute('role','option');
+        div.innerHTML = `<div class="txt"><div class="nm">${p.name} <span class="chip status">${p.status}</span></div><div class="sub">${p.birth} · ${p.job}</div></div><div class="meta"></div>`;
+        div.addEventListener('click', () => {
+          listEl.querySelectorAll('.item').forEach(n => n.classList.remove('active'));
+          div.classList.add('active');
+          populateDetails(p);
+        });
+        listEl.appendChild(div);
+      });
+      if(totalEl) totalEl.innerHTML = `<em>총</em> ${list.length}명`;
+    }
+    
+    render(caregivers);
+    populateDetails(caregivers[0]);
+    listEl.querySelector('.item')?.classList.add('active');
+    qEl?.addEventListener('input', () => {
+      const q = qEl.value.trim().toLowerCase();
+      const f = q ? caregivers.filter(p => p.name.toLowerCase().includes(q) || p.birth.includes(q)) : caregivers;
+      render(f);
+    });
+    clr?.addEventListener('click', () => { qEl.value = ''; render(caregivers); });
+  })();
+
+  // Populate details
+  function populateDetails(cg){
+    if(!cg) return;
+    document.getElementById('cgName').value = cg.name || '';
+    document.getElementById('cgRid').value = cg.rid || '';
+    document.getElementById('cgBirth').value = cg.birth || '';
+    document.getElementById('cgGender').value = cg.gender || '여';
+    document.getElementById('cgAge').value = cg.age ? `만 ${cg.age}세` : '';
+    document.getElementById('cgEmail').value = cg.email || '';
+    document.getElementById('cgPhone').value = cg.phone || '';
+    document.getElementById('cgForeigner').checked = cg.foreign || false;
+    document.getElementById('cgZip').value = cg.zip || '';
+    document.getElementById('cgAddr').value = cg.addr || '';
+    document.getElementById('cgAddrDetail').value = cg.addrDetail || '';
+    document.getElementById('cgLicenseType').value = cg.licenseType || '요양보호사 1급';
+    document.getElementById('cgLicenseNo').value = cg.license || '';
+    document.getElementById('cgLicenseDate').value = cg.licenseDate || '';
+    document.getElementById('cgHealthExp').value = cg.healthExp || '';
+    document.getElementById('cgJob').value = cg.job || '일반요양';
+    document.getElementById('cgCareer').value = cg.career || '';
+    document.getElementById('cgMemo').value = cg.memo || '';
+    document.getElementById('cgStatus').value = cg.status || '근무중';
+    document.getElementById('cgPayType').value = cg.payType || '시급적용';
+    document.getElementById('cgPayAmount').value = cg.payAmount || '';
+    document.getElementById('cgPayBonus').checked = cg.payBonus || false;
+    document.getElementById('cgIsFamily').checked = cg.isFamily || false;
+    document.getElementById('cgPayBank').value = cg.payBank || '선택';
+    document.getElementById('cgPayAccount').value = cg.payAccount || '';
+    document.getElementById('cgJoinDate').value = cg.join || '';
+    document.getElementById('cgResignDate').value = cg.resignDate || '';
+    document.getElementById('cgOtherCenterWork').checked = cg.otherCenterWork || false;
+    document.getElementById('cgOtherCenterName').value = cg.otherCenterName || '';
+    document.getElementById('cgOtherCenterManager').value = cg.otherCenterManager || '';
+    document.getElementById('cgOtherCenterManagerPhone').value = cg.otherCenterManagerPhone || '';
+    document.getElementById('cgOurCenterHistory').value = cg.ourCenterHistory || '';
+    document.getElementById('cgOtherCenterHistory').value = cg.otherCenterHistory || '';
+    document.getElementById('cgRetireCalc').value = cg.retireCalc || '';
+    document.getElementById('cgIncomeType').value = cg.incomeType || '갑종근로소득';
+    document.getElementById('cgRetirementPension').value = cg.retirementPension || '';
+    document.getElementById('cgSpecialAllowance').value = cg.specialAllowance || '';
+    document.getElementById('cgLongService').value = cg.longService || '';
+    document.getElementById('cgSevereCareBonus').value = cg.severeCareBonus || '';
+    // 간병비 데이터는 월별로 관리되므로 별도 처리
+    if(cg.carePaymentData){
+      carePaymentDataStorage = cg.carePaymentData;
+    }
+    // 현재 월의 간병비 데이터 로드는 간병비 관리 기능에서 처리
+    const setIns = (id, val) => {
+      const el = document.getElementById(id);
+      if(el) el.value = val || '';
+    };
+    setIns('pensionJoin', cg.pensionJoin || insuranceDefaults.pensionJoin);
+    setIns('pensionEnd', cg.pensionEnd || insuranceDefaults.pensionEnd);
+    setIns('healthJoin', cg.healthJoin || insuranceDefaults.healthJoin);
+    setIns('healthEnd', cg.healthEnd || insuranceDefaults.healthEnd);
+    setIns('employmentJoin', cg.employmentJoin || insuranceDefaults.employmentJoin);
+    setIns('employmentEnd', cg.employmentEnd || insuranceDefaults.employmentEnd);
+    setIns('industrialJoin', cg.industrialJoin || insuranceDefaults.industrialJoin);
+    setIns('industrialEnd', cg.industrialEnd || insuranceDefaults.industrialEnd);
+    setIns('retireJoin', cg.retireJoin || insuranceDefaults.retireJoin);
+    setIns('retireEnd', cg.retireEnd || insuranceDefaults.retireEnd);
+    setIns('incomeForm', cg.incomeForm || insuranceDefaults.incomeForm);
+    syncInsuranceMeta();
+    
+    // 다른 센터 근무 체크박스 상태에 따라 입력란 활성화/비활성화
+    const otherCenterCheckbox = document.getElementById('cgOtherCenterWork');
+    const centerNameInput = document.getElementById('cgOtherCenterName');
+    const managerNameInput = document.getElementById('cgOtherCenterManager');
+    const managerPhoneInput = document.getElementById('cgOtherCenterManagerPhone');
+    if(otherCenterCheckbox && centerNameInput && managerNameInput && managerPhoneInput){
+      const isChecked = otherCenterCheckbox.checked;
+      centerNameInput.disabled = !isChecked;
+      managerNameInput.disabled = !isChecked;
+      managerPhoneInput.disabled = !isChecked;
+    }
+    
+    // 간병비 현재 월 데이터 로드
+    const yearSelect = document.getElementById('cgCarePaymentYear');
+    const monthSelect = document.getElementById('cgCarePaymentMonth');
+    if(yearSelect && monthSelect){
+      const key = `${yearSelect.value}-${monthSelect.value}`;
+      const data = carePaymentDataStorage[key] || {};
+      const weekdayHourlyRate = document.getElementById('cgWeekdayHourlyRate');
+      const weekdayDays = document.getElementById('cgWeekdayDays');
+      const weekendHourlyRate = document.getElementById('cgWeekendHourlyRate');
+      const weekendDays = document.getElementById('cgWeekendDays');
+      const monthlyTotal = document.getElementById('cgMonthlyTotal');
+      const paymentMethod = document.querySelectorAll('input[name="cgCarePaymentMethod"]');
+      
+      if(weekdayHourlyRate) weekdayHourlyRate.value = data.weekdayHourlyRate || '';
+      if(weekdayDays) weekdayDays.value = data.weekdayDays || data.weekdayAmount || '';
+      if(weekendHourlyRate) weekendHourlyRate.value = data.weekendHourlyRate || '';
+      if(weekendDays) weekendDays.value = data.weekendDays || data.weekendAmount || '';
+      if(monthlyTotal) monthlyTotal.value = data.monthlyTotal || '';
+      if(paymentMethod.length > 0){
+        const method = data.paymentMethod || '';
+        paymentMethod.forEach(radio => {
+          radio.checked = radio.value === method;
+        });
+      }
+    }
+  }
+
+  function syncInsuranceMeta(){
+    const nameText = document.getElementById('insNameText');
+    const ridText = document.getElementById('insRidText');
+    const payTypeText = document.getElementById('insPayTypeText');
+    const nameVal = document.getElementById('cgName')?.value || '';
+    const ridVal = document.getElementById('cgRid')?.value || '';
+    const payTypeVal = document.getElementById('cgPayType')?.value || insuranceDefaults.payType;
+    if(nameText) nameText.textContent = nameVal || '-';
+    if(ridText) ridText.textContent = ridVal || '-';
+    if(payTypeText) payTypeText.textContent = payTypeVal || '-';
+  }
+
+  ['cgName','cgRid','cgPayType'].forEach(id => {
+    const el = document.getElementById(id);
+    el?.addEventListener('input', syncInsuranceMeta);
+    el?.addEventListener('change', syncInsuranceMeta);
+  });
+
+  // Auto-calculate age from birth date
+  const birthInput = document.getElementById('cgBirth');
+  const ageInput = document.getElementById('cgAge');
+  if(birthInput && ageInput){
+    birthInput.addEventListener('change', () => {
+      if(birthInput.value){
+        const birth = new Date(birthInput.value);
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const monthDiff = today.getMonth() - birth.getMonth();
+        if(monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())){
+          age--;
+        }
+        ageInput.value = `만 ${age}세`;
+      }
+    });
+  }
+
+  // 기본 4대보험 값 채우기
+  (function(){
+    const setDefault = (id, val) => {
+      const el = document.getElementById(id);
+      if(el && !el.value) el.value = val || '';
+    };
+    Object.entries({
+      pensionJoin: insuranceDefaults.pensionJoin,
+      pensionEnd: insuranceDefaults.pensionEnd,
+      healthJoin: insuranceDefaults.healthJoin,
+      healthEnd: insuranceDefaults.healthEnd,
+      employmentJoin: insuranceDefaults.employmentJoin,
+      employmentEnd: insuranceDefaults.employmentEnd,
+      industrialJoin: insuranceDefaults.industrialJoin,
+      industrialEnd: insuranceDefaults.industrialEnd,
+      retireJoin: insuranceDefaults.retireJoin,
+      retireEnd: insuranceDefaults.retireEnd,
+      incomeForm: insuranceDefaults.incomeForm
+    }).forEach(([id,val]) => setDefault(id, val));
+    syncInsuranceMeta();
+  })();
+
+  // 다른 센터 근무 체크박스로 입력란 활성화/비활성화
+  (function(){
+    const checkbox = document.getElementById('cgOtherCenterWork');
+    const centerNameInput = document.getElementById('cgOtherCenterName');
+    const managerNameInput = document.getElementById('cgOtherCenterManager');
+    const managerPhoneInput = document.getElementById('cgOtherCenterManagerPhone');
+    
+    if(checkbox){
+      const toggleInputs = () => {
+        const isChecked = checkbox.checked;
+        if(centerNameInput) centerNameInput.disabled = !isChecked;
+        if(managerNameInput) managerNameInput.disabled = !isChecked;
+        if(managerPhoneInput) managerPhoneInput.disabled = !isChecked;
+      };
+      
+      checkbox.addEventListener('change', toggleInputs);
+      toggleInputs(); // 초기 상태 설정
+    }
+  })();
+
+  // 간병비 관리 - 월별 데이터 관리
+  let carePaymentDataStorage = {}; // 전역 데이터 저장소
+  
+  (function(){
+    const yearSelect = document.getElementById('cgCarePaymentYear');
+    const monthSelect = document.getElementById('cgCarePaymentMonth');
+    const weekdayHourlyRate = document.getElementById('cgWeekdayHourlyRate');
+    const weekdayDays = document.getElementById('cgWeekdayDays');
+    const weekendHourlyRate = document.getElementById('cgWeekendHourlyRate');
+    const weekendDays = document.getElementById('cgWeekendDays');
+    const monthlyTotal = document.getElementById('cgMonthlyTotal');
+    const paymentMethod = document.querySelectorAll('input[name="cgCarePaymentMethod"]');
+
+    // 월별 데이터 저장소는 전역 carePaymentDataStorage 사용
+
+    // 년도 드롭다운 생성 (현재년도 기준 전후 2년)
+    if(yearSelect){
+      const currentYear = new Date().getFullYear();
+      for(let i = currentYear - 2; i <= currentYear + 2; i++){
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = i;
+        if(i === currentYear) option.selected = true;
+        yearSelect.appendChild(option);
+      }
+    }
+
+    // 월 드롭다운 생성
+    if(monthSelect){
+      for(let i = 1; i <= 12; i++){
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = i;
+        const currentMonth = new Date().getMonth() + 1;
+        if(i === currentMonth) option.selected = true;
+        monthSelect.appendChild(option);
+      }
+    }
+
+    // 데이터 키 생성
+    const getDataKey = () => {
+      const year = yearSelect?.value || new Date().getFullYear();
+      const month = monthSelect?.value || (new Date().getMonth() + 1);
+      return `${year}-${month}`;
+    };
+
+    // 문자열에서 숫자 추출 (쉼표, 원 등 제거)
+    const extractNumber = (str) => {
+      if(!str) return 0;
+      return parseInt(str.replace(/[^0-9]/g, '')) || 0;
+    };
+
+    // 숫자를 포맷팅 (쉼표 추가)
+    const formatNumber = (num) => {
+      if(!num || num === 0) return '';
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+    };
+
+    // 월별 총액 자동 계산
+    const calculateMonthlyTotal = () => {
+      const weekdayRate = extractNumber(weekdayHourlyRate?.value || '');
+      const weekdayDayCount = extractNumber(weekdayDays?.value || '');
+      const weekendRate = extractNumber(weekendHourlyRate?.value || '');
+      const weekendDayCount = extractNumber(weekendDays?.value || '');
+
+      const weekdayTotal = weekdayRate * weekdayDayCount;
+      const weekendTotal = weekendRate * weekendDayCount;
+      const total = weekdayTotal + weekendTotal;
+
+      if(monthlyTotal){
+        monthlyTotal.value = formatNumber(total);
+      }
+    };
+
+    // 현재 월의 데이터 저장
+    const saveCurrentMonthData = () => {
+      const key = getDataKey();
+      if(!carePaymentDataStorage[key]) carePaymentDataStorage[key] = {};
+      carePaymentDataStorage[key] = {
+        weekdayHourlyRate: weekdayHourlyRate?.value || '',
+        weekdayDays: weekdayDays?.value || '',
+        weekendHourlyRate: weekendHourlyRate?.value || '',
+        weekendDays: weekendDays?.value || '',
+        monthlyTotal: monthlyTotal?.value || '',
+        paymentMethod: document.querySelector('input[name="cgCarePaymentMethod"]:checked')?.value || ''
+      };
+    };
+
+    // 특정 월의 데이터 로드
+    const loadMonthData = (year, month) => {
+      const key = `${year}-${month}`;
+      const data = carePaymentDataStorage[key] || {};
+      
+      if(weekdayHourlyRate) weekdayHourlyRate.value = data.weekdayHourlyRate || '';
+      if(weekdayDays) weekdayDays.value = data.weekdayDays || data.weekdayAmount || '';
+      if(weekendHourlyRate) weekendHourlyRate.value = data.weekendHourlyRate || '';
+      if(weekendDays) weekendDays.value = data.weekendDays || data.weekendAmount || '';
+      
+      // 데이터 로드 후 자동 계산
+      calculateMonthlyTotal();
+      
+      if(paymentMethod.length > 0){
+        const method = data.paymentMethod || '';
+        paymentMethod.forEach(radio => {
+          radio.checked = radio.value === method;
+        });
+      }
+    };
+
+    // 년도/월 변경 시
+    if(yearSelect && monthSelect){
+      const changeMonth = () => {
+        saveCurrentMonthData(); // 현재 데이터 저장
+        loadMonthData(yearSelect.value, monthSelect.value); // 새 월 데이터 로드
+      };
+      
+      yearSelect.addEventListener('change', changeMonth);
+      monthSelect.addEventListener('change', changeMonth);
+    }
+
+    // 입력값 변경 시 자동 계산 및 저장
+    if(weekdayHourlyRate) {
+      weekdayHourlyRate.addEventListener('input', () => {
+        calculateMonthlyTotal();
+        saveCurrentMonthData();
+      });
+    }
+    if(weekdayDays) {
+      weekdayDays.addEventListener('input', () => {
+        calculateMonthlyTotal();
+        saveCurrentMonthData();
+      });
+    }
+    if(weekendHourlyRate) {
+      weekendHourlyRate.addEventListener('input', () => {
+        calculateMonthlyTotal();
+        saveCurrentMonthData();
+      });
+    }
+    if(weekendDays) {
+      weekendDays.addEventListener('input', () => {
+        calculateMonthlyTotal();
+        saveCurrentMonthData();
+      });
+    }
+    if(monthlyTotal) {
+      monthlyTotal.addEventListener('input', saveCurrentMonthData);
+    }
+
+    // 지급 방식 변경 시 저장
+    paymentMethod.forEach(radio => {
+      radio.addEventListener('change', () => {
+        saveCurrentMonthData();
+      });
+    });
+
+    // 초기 데이터 로드
+    if(yearSelect && monthSelect){
+      loadMonthData(yearSelect.value, monthSelect.value);
+    }
+  })();
+  </script>
+</body>
+</html>

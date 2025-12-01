@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>방문요양 · 복지용구 통합 대시보드</title>
+  <style>
+    :root {
+      --mint-50: #fef2f2;
+      --mint-100: #fee2e2;
+      --mint-200: #fecaca;
+      --mint-300: #fca5a5;
+      --mint-400: #f87171;
+      --mint-500: #ef4444;
+      --mint-600: #dc2626;
+
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-soft: 0 8px 20px rgba(239, 68, 68, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Pretendard",
+        "Noto Sans KR", sans-serif;
+      background: var(--mint-50);
+      color: var(--gray-900);
+      min-height: 100vh;
+      padding: 16px;
+    }th: 19.layout {
+      display: flex;
+      width: 100%;
+      max-width: 1980px; /* 최대 1980px, 그 이하에서는 화면 폭에 맞춤 */
+      margin: 0 auto;
+      min-height: 600px; /* 세로도 화면 크기에 따라 유동적으로 늘어나도록 */
+      background: #ffffff;
+      box-shadow: var(--shadow-soft);
+      border-radius: 24px;
+      overflow: hidden;
+    }, var(--mint-100) 100%);
+      border-right: 1px solid var(--mint-200);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .logo-area {
+      padding: 14px 12px;
+      border-radius: var(--radius-xl);
+      background: #ffffff;
+      box-shadow: 0 4px 10px rgba(248, 113, 113, 0.12);
+      border: 1px solid var(--mint-200);
+    }
+
+    .logo-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--mint-600);
+      margin-bottom: 4px;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--gray-500);
+    }
+
+    .nav-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray-500);
+      margin-bottom: 6px;
+      padding: 0 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      text-decoration: none;
+      color: var(--gray-700);
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .nav-item span.icon-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--mint-300);
+      opacity: 0;
+    }
+
+    .nav-item.active a {
+      background: var(--mint-500);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(34, 197, 150, 0.35);
+    }
+
+    .nav-item.active span.icon-dot {
+      background: #ffffff;
+      opacity: 1;
+    }
+
+    .nav-item a:hover:not(.active a) {
+      background: var(--mint-100);
+      color: var(--mint-600);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--gray-500);
+      padding: 10px 6px 0;
+      border-top: 1px dashed var(--mint-200);
+    }
+
+    /* 오른쪽 메인 */
+    .main {
+      flex: 1;
+      background: linear-gradient(180deg, #ffffff 0%, var(--mint-50) 100%);
+      padding: 22px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .main-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .main-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .main-title p {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+
+    .tag-date {
+      font-size: 11px;
+      color: var(--mint-600);
+      background: var(--mint-100);
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid var(--mint-300);
+      font-weight: 500;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* 대시보드 카드 공통 스타일 */
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--mint-100);
+      box-shadow: 0 4px 12px rgba(148, 163, 184, 0.16);
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .card-badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--mint-50);
+      border: 1px solid var(--mint-200);
+      color: var(--mint-600);
+      font-weight: 500;
+    }
+
+    .card-body {
+      font-size: 11px;
+      color: var(--gray-500);
+      line-height: 1.5;
+    }
+
+    .summary-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .summary-chip {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--gray-50);
+      border: 1px dashed var(--mint-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--gray-600);
+    }
+
+    .summary-chip strong {
+      color: var(--mint-600);
+    }
+
+    .card-footer {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .card-link {
+      font-size: 11px;
+      color: var(--mint-600);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .card-link:hover {
+      text-decoration: underline;
+    }
+
+    /* 오늘 사회복지사 방문일정 / 요양보호사 근무현황 테이블 */
+    .work-grid {
+      margin-top: 6px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--mint-100);
+      background: #fff;
+      font-size: 11px;
+    }
+
+    .work-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 1.1fr 0.9fr;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .work-row:last-child {
+      border-bottom: none;
+    }
+
+    .work-cell {
+      padding: 6px 8px;
+      color: var(--gray-700);
+    }
+
+    .work-header {
+      background: var(--gray-50);
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid var(--mint-200);
+      background: var(--mint-50);
+      color: var(--mint-600);
+    }
+
+    /* 공지사항 카드 */
+    .card-notice {
+      grid-column: 1 / -1;
+    }
+
+    .notice-list {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .notice-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .notice-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--mint-400);
+    }
+
+    .notice-title {
+      color: var(--gray-700);
+    }
+
+    .notice-date {
+      font-size: 10px;
+      color: var(--gray-400);
+    }
+
+    .view {
+      display: none;
+      height: 100%;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* 수급자관리 뷰 레이아웃 */
+    .sg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sg-header-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sg-header-title h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .sg-header-title p {
+      font-size: 11px;
+      color: var(--gray-500);
+    }
+
+    .sg-selected {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--mint-200);
+      font-size: 11px;
+      color: var(--gray-700);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sg-selected strong {
+      color: var(--mint-600);
+    }
+
+    .sg-layout {
+      display: flex;
+      gap: 12px;
+      height: calc(100% - 70px);
+    }
+
+    .sg-left {
+      width: 260px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--mint-100);
+      box-shadow: 0 4px 12px rgba(148, 163, 184, 0.12);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sg-left-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .sg-left-sub {
+      font-size: 10px;
+      color: var(--gray-500);
+    }
+
+    .sg-search {
+      margin-top: 2px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--mint-200);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--gray-500);
+    }
+
+    .sg-search input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 11px;
+      background: transparent;
+    }
+
+    .sg-list-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+
+    .sg-list {
+      list-style: none;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      padding-right: 4px;
+      font-size: 12px;
+    }
+
+    .sg-item {
+      border-radius: 999px;
+      padding: 7px 9px;
+      background: #ffffff;
+      border: 1px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sg-item-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sg-item-name {
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .sg-item-meta {
+      font-size: 11px;
+      color: var(--gray-500);
+    }
+
+    .sg-item-status {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--mint-200);
+      background: var(--mint-50);
+      color: var(--mint-600);
+    }
+
+    .sg-item.active {
+      background: var(--mint-500);
+      border-color: var(--mint-500);
+    }
+
+    .sg-item.active .sg-item-name,
+    .sg-item.active .sg-item-meta,
+    .sg-item.active .sg-item-status {
+      color: #ffffff;
+      border-color: #ffffffcc;
+      background: #ffffff1a;
+    }
+
+    .sg-left-footer {
+      margin-top: auto;
+      font-size: 10px;
+      color: var(--gray-500);
+      padding-top: 6px;
+      border-top: 1px dashed var(--mint-200);
+    }
+
+    .sg-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sg-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--mint-200);
+      font-size: 12px;
+    }
+
+    .sg-tab-btn {
+      border: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--gray-600);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sg-tab-btn.active {
+      background: var(--mint-500);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sg-tab-panels {
+      flex: 1;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .sg-tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .sg-tab-panel.active {
+      display: block;
+    }
+
+    .sg-section {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--mint-100);
+      box-shadow: 0 4px 12px rgba(148, 163, 184, 0.16);
+      padding: 12px 14px 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .sg-section-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .sg-section-grid .sg-section {
+      margin-bottom: 0;
+      height: 100%;
+    }
+
+    .sg-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sg-section-title small {
+      font-size: 10px;
+      color: var(--gray-500);
+      font-weight: 400;
+    }
+
+    .sg-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+      font-size: 11px;
+    }
+
+    .sg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sg-row-full {
+      grid-column: 1 / -1;
+    }
+
+    .sg-row label {
+      font-size: 11px;
+      color: var(--gray-700);
+    }
+
+    .sg-row input,
+    .sg-row select,
+    .sg-row textarea {
+      border-radius: 999px;
+      border: 1px solid var(--mint-200);
+      padding: 6px 10px;
+      font-size: 11px;
+      outline: none;
+      background: #ffffff;
+    }
+
+    .sg-row textarea {
+      border-radius: 12px;
+      resize: none;
+      min-height: 52px;
+    }
+
+    .sg-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sg-disease-list {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+
+    .sg-disease-list label {
+      font-size: 11px;
+      color: var(--gray-700);
+    }
+
+    .sg-equip-list {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+
+    .sg-equip-list label {
+      font-size: 11px;
+      color: var(--gray-700);
+    }
+
+    .sg-row input:disabled,
+    .sg-row select:disabled,
+    .sg-row textarea:disabled {
+      background: var(--gray-100);
+      color: var(--gray-500);
+      cursor: not-allowed;
+    }
+
+    /* 수급자 일정관리 레이아웃 */
+    .sg-schedule-layout {
+      display: flex;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .sg-schedule-left {
+      width: 280px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--mint-100);
+      box-shadow: 0 4px 12px rgba(148, 163, 184, 0.16);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .sg-schedule-left h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 2px;
+    }
+
+    .sg-schedule-left .sg-helper {
+      font-size: 10px;
+      color: var(--gray-500);
+    }
+
+    .sg-field-group {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 6px;
+      row-gap: 4px;
+      margin-top: 6px;
+      align-items: center;
+    }
+      /* 반응형 레이아웃 */
+    @media (max-width: 1200px) {
+      .layout {
+        max-width: 100%;
+        margin: 0;
+        border-radius: 0;
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--mint-100);
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 12px 16px;
+      }
+
+      .logo-area {
+        margin-bottom: 0;
+      }
+
+      .nav-title {
+        display: none;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .nav-item a {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+
+      .main {
+        padding: 16px;
+      }
+
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sg-layout {
+        flex-direction: column;
+      }
+
+      .sg-list {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+
+      .sg-detail {
+        width: 100%;
+      }
+
+      .sg-schedule-layout {
+        flex-direction: column;
+      }
+
+      .sg-schedule-left {
+        width: 100%;
+        order: 2;
+      }
+
+      .sg-schedule-right {
+        order: 1;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 0;
+      }
+
+      .header {
+        padding: 10px 14px;
+      }
+
+      .main {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- 왼쪽 사이드바 -->
+    <aside class="sidebar">
+      <div class="logo-area">
+        <div class="logo-title">방문요양 · 복지용구</div>
+        <div class="logo-sub">기관업무 통합관리 대시보드</div>
+      </div>
+
+      <div>
+        <ul class="nav-list">
+          <li class="nav-item active">
+            <a href="#" data-view="dashboard">
+              <span>대시보드</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" data-view="sugupja">
+              <span>수급자관리</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="요양보호사_급여관리_html_css_단일파일.html">
+              <span>요양보호사관리</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#">
+              <span>라운딩관리</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#">
+              <span>급여관리</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#">
+              <span>복지용구</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#">
+              <span>본인부담금관리</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#">
+              <span>문서/서식관리</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#">
+              <span>공단자료연계</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#">
+              <span>설정</span>
+              <span class="icon-dot"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        오늘 업무 현황을 한눈에 확인하세요.
+      </div>
+    </aside>
+
+    <!-- 오른쪽 메인 영역 -->
+    <main class="main">
+      <!-- 대시보드 뷰 -->
+      <section class="view view-dashboard active">
+        <header class="main-header">
+          <div class="main-title">
+            <h1>대시보드</h1>
+            <p>방문요양 · 복지용구 기관 전반의 업무 현황을 요약해서 보여주는 화면입니다.</p>
+          </div>
+          <div class="tag-date">오늘 기준 현황</div>
+        </header>
+
+        <section class="card-grid">
+          <!-- 현재 수급자 현황 -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">현재 수급자 현황</div>
+              <div class="card-badge">수급자</div>
+            </div>
+            <div class="card-body">
+              현재 등록된 수급자 현황과 서비스 이용 상태를 요약해서 보여줍니다.
+              입원 · 휴지 · 계약종료 인원을 한눈에 확인할 수 있는 영역입니다.
+            </div>
+            <div class="summary-row">
+              <div class="summary-chip">
+                <span>전체 수급자</span>
+                <strong>00명</strong>
+              </div>
+              <div class="summary-chip">
+                <span>서비스 이용중</span>
+                <strong>00명</strong>
+              </div>
+            </div>
+            <div class="summary-row">
+              <div class="summary-chip">
+                <span>입원 · 휴지</span>
+                <strong>00명</strong>
+              </div>
+              <div class="summary-chip">
+                <span>계약종료</span>
+                <strong>00명</strong>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a class="card-link" href="#">수급자 상세보기</a>
+            </div>
+          </article>
+
+          <!-- 현재 근무자 현황 (사회복지사, 요양보호사) -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">현재 근무자 현황</div>
+              <div class="card-badge">사회복지사 · 요양보호사</div>
+            </div>
+            <div class="card-body">
+              사회복지사와 요양보호사의 재직/근무 가능 인원을 요약해서 보여줍니다.
+              배정가능 여부를 빠르게 확인할 수 있도록 구성한 영역입니다.
+            </div>
+            <div class="summary-row">
+              <div class="summary-chip">
+                <span>사회복지사</span>
+                <strong>00명</strong>
+              </div>
+              <div class="summary-chip">
+                <span>요양보호사</span>
+                <strong>00명</strong>
+              </div>
+            </div>
+            <div class="summary-row">
+              <div class="summary-chip">
+                <span>요양보호사(근무가능)</span>
+                <strong>00명</strong>
+              </div>
+              <div class="summary-chip">
+                <span>요양보호사(배정중)</span>
+                <strong>00명</strong>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a class="card-link" href="#">근무자 상세보기</a>
+            </div>
+          </article>
+
+          <!-- 오늘 사회복지사 방문일정 -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">오늘 사회복지사 방문일정</div>
+              <div class="card-badge">라운딩 일정</div>
+            </div>
+            <div class="card-body">
+              오늘 사회복지사 라운딩 일정을 담당자별로 간단히 정리한 영역입니다.
+              담당자별 방문예정시간, 방문수급자, 방문완료/재방문예정/일정변경 상태를 한눈에 확인할 수 있습니다.
+            </div>
+            <div class="work-grid">
+              <div class="work-row work-header">
+                <div class="work-cell">담당자</div>
+                <div class="work-cell">방문예정시간</div>
+                <div class="work-cell">방문수급자</div>
+                <div class="work-cell">상태</div>
+              </div>
+              <div class="work-row">
+                <div class="work-cell">장보영 팀장</div>
+                <div class="work-cell">--:--</div>
+                <div class="work-cell">○○○ 어르신</div>
+                <div class="work-cell"><span class="badge-status">방문완료</span></div>
+              </div>
+              <div class="work-row">
+                <div class="work-cell">곽순신 주임</div>
+                <div class="work-cell">--:--</div>
+                <div class="work-cell">△△△ 어르신</div>
+                <div class="work-cell"><span class="badge-status">재방문예정</span></div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a class="card-link" href="#">라운딩 일정 상세보기</a>
+            </div>
+          </article>
+
+          <!-- 오늘 요양보호사 근무현황 -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">오늘 요양보호사 근무현황</div>
+              <div class="card-badge">방문요양 근무</div>
+            </div>
+            <div class="card-body">
+              오늘 요양보호사 방문 일정과 근무 진행 현황을 시간 순서대로 보여주는 영역입니다.
+              시간, 담당 수급자, 요양보호사 이름, 근무중/근무종료/근무예정 상태가 현재 시간 기준으로 자동 갱신되도록 설계합니다.
+            </div>
+            <div class="work-grid">
+              <div class="work-row work-header">
+                <div class="work-cell">시간</div>
+                <div class="work-cell">담당 수급자</div>
+                <div class="work-cell">요양보호사</div>
+                <div class="work-cell">상태</div>
+              </div>
+              <div class="work-row">
+                <div class="work-cell">09:00</div>
+                <div class="work-cell">○○○ 어르신</div>
+                <div class="work-cell">김요양</div>
+                <div class="work-cell"><span class="badge-status">근무중</span></div>
+              </div>
+              <div class="work-row">
+                <div class="work-cell">10:30</div>
+                <div class="work-cell">△△△ 어르신</div>
+                <div class="work-cell">박보호</div>
+                <div class="work-cell"><span class="badge-status">근무예정</span></div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a class="card-link" href="#">요양보호사 근무일정 보기</a>
+            </div>
+          </article>
+
+          <!-- 프로그램 공지사항 -->
+          <article class="card card-notice">
+            <div class="card-header">
+              <div class="card-title">프로그램 공지사항</div>
+              <div class="card-badge">공지사항</div>
+            </div>
+            <div class="card-body">
+              프로그램 업데이트, 서버 점검, 기능 추가 등 기관 내부 공지사항을 한눈에 확인하는 영역입니다.
+              중요한 안내를 상단에 고정하여, 로그인 시 바로 확인할 수 있도록 가로로 넓게 배치한 공지 영역입니다.
+            </div>
+            <div class="notice-list">
+              <div class="notice-item">
+                <span class="notice-dot"></span>
+                <span class="notice-title">[업데이트] 2026년 1월 버전 패치 예정 안내</span>
+                <span class="notice-date">2025-11-01</span>
+              </div>
+              <div class="notice-item">
+                <span class="notice-dot"></span>
+                <span class="notice-title">[점검] 금일 22:00~23:00 서버 점검 예정</span>
+                <span class="notice-date">2025-10-28</span>
+              </div>
+              <div class="notice-item">
+                <span class="notice-dot"></span>
+                <span class="notice-title">[공지] 요양보호사 근무기록 입력 방식 개선 안내</span>
+                <span class="notice-date">2025-10-15</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a class="card-link" href="#">공지사항 전체보기</a>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <!-- 수급자관리 뷰 -->
+      <section class="view view-sugupja">
+        <header class="sg-header">
+          <div class="sg-header-title">
+            <h1>수급자관리</h1>
+            <p>수급자 목록에서 대상을 선택하고, 기본정보 · 일정관리 · 문서관리를 한 화면에서 관리합니다.</p>
+          </div>
+          <div class="sg-selected">
+            <span>선택 수급자</span>
+            <strong>○○○ (여, 1등급)</strong>
+          </div>
+        </header>
+
+        <div class="sg-layout">
+          <!-- 수급자 목록 -->
+          <aside class="sg-left">
+            <div>
+              <div class="sg-left-title">수급자 목록</div>
+              <div class="sg-left-sub">목록에서 한 명을 클릭하면 오른쪽 기본정보가 열립니다.</div>
+            </div>
+            <div class="sg-search">
+              <span>검색</span>
+              <input type="text" placeholder="성명 / 연락처 / 인정번호" />
+            </div>
+            <div class="sg-list-label">수급자</div>
+            <ul class="sg-list">
+              <li class="sg-item active">
+                <div class="sg-item-main">
+                  <span class="sg-item-name">○○○</span>
+                  <span class="sg-item-meta">여 · 1등급</span>
+                </div>
+                <span class="sg-item-status">수급중</span>
+              </li>
+              <li class="sg-item">
+                <div class="sg-item-main">
+                  <span class="sg-item-name">△△△</span>
+                  <span class="sg-item-meta">남 · 2등급</span>
+                </div>
+                <span class="sg-item-status">입원중</span>
+              </li>
+              <li class="sg-item">
+                <div class="sg-item-main">
+                  <span class="sg-item-name">◇◇◇</span>
+                  <span class="sg-item-meta">여 · 3등급</span>
+                </div>
+                <span class="sg-item-status">계약종료</span>
+              </li>
+            </ul>
+            <div class="sg-left-footer">수급자 상태(수급중/입원중/계약종료 등)를 태그로 표시하여 한눈에 파악합니다.</div>
+          </aside>
+
+          <!-- 상세 영역 -->
+          <div class="sg-right">
+            <div class="sg-tabs">
+              <button class="sg-tab-btn active" data-sg-tab="basic">기본정보</button>
+              <button class="sg-tab-btn" data-sg-tab="schedule">일정관리</button>
+              <button class="sg-tab-btn" data-sg-tab="docs">문서관리</button>
+            </div>
+
+            <div class="sg-tab-panels">
+              <!-- 기본정보 탭 -->
+              <div class="sg-tab-panel active" data-sg-panel="basic">
+                <div class="sg-section-grid">
+                  <!-- 수급자 -->
+                  <div class="sg-section">
+                    <div class="sg-section-title">
+                      <span>수급자</span>
+                      <small>성명, 생년월일, 연락처, 성별, 주소</small>
+                    </div>
+                    <div class="sg-form-grid">
+                      <div class="sg-row">
+                        <label>성명</label>
+                        <input type="text" placeholder="예) 홍길동" />
+                      </div>
+                      <div class="sg-row">
+                        <label>생년월일</label>
+                        <input type="date" />
+                      </div>
+                      <div class="sg-row">
+                        <label>연락처</label>
+                        <input type="tel" placeholder="예) 010-0000-0000" />
+                      </div>
+                      <div class="sg-row">
+                        <label>성별</label>
+                        <div class="sg-inline">
+                          <label><input type="radio" name="sg-gender" /> <span>남</span></label>
+                          <label><input type="radio" name="sg-gender" /> <span>여</span></label>
+                        </div>
+                      </div>
+                      <div class="sg-row sg-row-full">
+                        <label>주소</label>
+                        <div class="sg-inline">
+                          <input type="text" placeholder="우편번호" style="max-width:90px;" />
+                          <button type="button" class="sg-zip-btn">우편번호 검색</button>
+                        </div>
+                        <span class="sg-helper">※ 우편번호 검색 API 연동 영역</span>
+                        <input type="text" placeholder="예) 서울특별시 ○○구 ○○로 00" style="margin-top:4px;" />
+                        <input type="text" placeholder="예) 101동 1001호" style="margin-top:4px;" />
+                      </div>
+                      <div class="sg-row sg-row-full">
+                        <label>대표질환</label>
+                        <div class="sg-inline sg-disease-list">
+                          <label><input type="checkbox" /> <span>고혈압</span></label>
+                          <label><input type="checkbox" /> <span>편마비(왼쪽)</span></label>
+                          <label><input type="checkbox" /> <span>편마비(오른쪽)</span></label>
+                          <label><input type="checkbox" /> <span>파킨슨</span></label>
+                          <label><input type="checkbox" /> <span>알츠하이머</span></label>
+                          <label><input type="checkbox" /> <span>고관절수술</span></label>
+                          <label><input type="checkbox" /> <span>기타</span></label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 자격·등급 -->
+                  <div class="sg-section">
+                    <div class="sg-section-title">
+                      <span>자격 · 등급</span>
+                      <small>장기요양인정번호, 등급, 수급구분, 유효기간, 이력</small>
+                    </div>
+                    <div class="sg-form-grid">
+                      <div class="sg-row">
+                        <label>장기요양인정번호</label>
+                        <input type="text" placeholder="예) 12-000000-00" />
+                      </div>
+                      <div class="sg-row">
+                        <label>장기요양등급</label>
+                        <select>
+                          <option value="">선택</option>
+                          <option>1등급</option>
+                          <option>2등급</option>
+                          <option>3등급</option>
+                          <option>4등급</option>
+                          <option>5등급</option>
+                          <option>인지지원등급</option>
+                        </select>
+                      </div>
+                      <div class="sg-row">
+                        <label>수급구분</label>
+                        <select>
+                          <option value="">선택</option>
+                          <option>일반</option>
+                          <option>기초</option>
+                          <option>의료급여</option>
+                        </select>
+                      </div>
+                      <div class="sg-row">
+                        <label>유효기간</label>
+                        <div class="sg-inline">
+                          <input type="date" />
+                          <span>~</span>
+                          <input type="date" />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="sg-row" style="margin-top:8px;">
+                      <label>이력 (유효기간 이력)</label>
+                      <textarea placeholder="예) 2024-01-01 ~ 2024-12-31  2등급, 2025-01-01 ~ 2025-12-31  3등급"></textarea>
+                    </div>
+                  </div>
+
+                  <!-- 계약자 -->
+                  <div class="sg-section">
+                    <div class="sg-section-title">
+                      <span>계약자</span>
+                      <small>본인 여부와 계약자 인적사항</small>
+                    </div>
+                    <div class="sg-row" style="margin-bottom:8px;">
+                      <label>계약자 구분</label>
+                      <select class="sg-contract-type">
+                        <option value="">선택</option>
+                        <option>본인</option>
+                        <option>가족(배우자)</option>
+                        <option>가족(자녀)</option>
+                        <option>가족(자부)</option>
+                        <option>가족(형제)</option>
+                        <option>가족(자손)</option>
+                      </select>
+                    </div>
+                    <div class="sg-form-grid">
+                      <div class="sg-row">
+                        <label>계약자 성명</label>
+                        <input class="sg-contract-field" type="text" placeholder="예) 홍길동" />
+                      </div>
+                      <div class="sg-row">
+                        <label>관계</label>
+                        <input class="sg-contract-field" type="text" placeholder="예) 배우자, 자녀, 보호자" />
+                      </div>
+                      <div class="sg-row">
+                        <label>연락처</label>
+                        <input class="sg-contract-field" type="tel" placeholder="예) 010-0000-0000" />
+                      </div>
+                      <div class="sg-row">
+                        <label>주소(선택)</label>
+                        <input class="sg-contract-field" type="text" placeholder="수급자 주소와 다를 경우 입력" />
+                      </div>
+                    </div>
+                    <div class="sg-helper">※ "본인" 선택 시 수급자 정보와 동일하게 사용할 수 있도록 추후 자동입력 기능을 연동할 수 있습니다.</div>
+                  </div>
+
+                  <!-- 복지용구(대여) -->
+                  <div class="sg-section">
+                    <div class="sg-section-title">
+                      <span>복지용구(대여)</span>
+                      <small>대여 계약 정보 및 주요 복지용구</small>
+                    </div>
+                    <div class="sg-form-grid">
+                      <div class="sg-row">
+                        <label>계약일자</label>
+                        <input type="date" />
+                      </div>
+                      <div class="sg-row">
+                        <label>업체 이름</label>
+                        <input type="text" placeholder="예) 탱고복지용구" />
+                      </div>
+                      <div class="sg-row sg-row-full">
+                        <label>사용 복지용구</label>
+                        <div class="sg-inline sg-equip-list">
+                          <label><input type="checkbox" /> <span>휠체어</span></label>
+                          <label><input type="checkbox" /> <span>전동침대</span></label>
+                          <label><input type="checkbox" /> <span>수동침대</span></label>
+                        </div>
+                      </div>
+                      <div class="sg-row">
+                        <label>위탁 / 자체</label>
+                        <select>
+                          <option value="">선택</option>
+                          <option>위탁</option>
+                          <option>자체</option>
+                        </select>
+                      </div>
+                      <div class="sg-row">
+                        <label>본인부담금 유무</label>
+                        <select>
+                          <option value="">선택</option>
+                          <option>있음</option>
+                          <option>없음</option>
+                        </select>
+                      </div>
+                      <div class="sg-row">
+                        <label>담당자 번호</label>
+                        <input type="tel" placeholder="예) 010-0000-0000" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sg-footer">
+                  <button class="sg-btn-secondary" type="button">임시저장</button>
+                  <button class="sg-btn-primary" type="button">저장</button>
+                </div>
+              </div>
+
+              <!-- 일정관리 탭 자리 -->
+              <div class="sg-tab-panel" data-sg-panel="schedule">
+                <div class="sg-section">
+                  <div class="sg-section-title">
+                    <span>일정관리</span>
+                    <small>해당 수급자의 방문요양/방문목욕/간호 일정 관리 영역</small>
+                  </div>
+                  <p class="sg-helper">※ 일정관리 상세 화면은 추후 별도 설계에 따라 구성 예정입니다.</p>
+                </div>
+              </div>
+
+              <!-- 문서관리 탭 자리 -->
+              <div class="sg-tab-panel" data-sg-panel="docs">
+                <div class="sg-section">
+                  <div class="sg-section-title">
+                    <span>문서관리</span>
+                    <small>장기요양계약서, 이용계획서, 복지용구 관련 서류 등</small>
+                  </div>
+                  <p class="sg-helper">※ 문서관리 상세 화면은 추후 별도 설계에 따라 구성 예정입니다.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    // 사이드바 메뉴에 따른 뷰 전환 (대시보드 / 수급자관리)
+    const navLinks = document.querySelectorAll('.nav-item a');
+    const views = document.querySelectorAll('.view');
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const view = link.dataset.view;
+        if (!view) return; // data-view 없으면 기본 동작
+        e.preventDefault();
+
+        document.querySelectorAll('.nav-item').forEach((li) => li.classList.remove('active'));
+        link.parentElement.classList.add('active');
+
+        views.forEach((v) => v.classList.remove('active'));
+        const target = document.querySelector('.view-' + view);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // 수급자관리 탭 전환
+    const sgTabButtons = document.querySelectorAll('.sg-tab-btn');
+    const sgPanels = document.querySelectorAll('.sg-tab-panel');
+
+    sgTabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.sgTab;
+        sgTabButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        sgPanels.forEach((panel) => {
+          if (panel.dataset.sgPanel === target) {
+            panel.classList.add('active');
+          } else {
+            panel.classList.remove('active');
+          }
+        });
+      });
+    });
+
+    // 수급자 목록 클릭 시 선택 표시
+    const sgItems = document.querySelectorAll('.sg-item');
+    const sgSelected = document.querySelector('.sg-selected strong');
+
+    sgItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        sgItems.forEach((i) => i.classList.remove('active'));
+        item.classList.add('active');
+        const nameEl = item.querySelector('.sg-item-name');
+        const metaEl = item.querySelector('.sg-item-meta');
+        const name = nameEl ? nameEl.textContent : '';
+     

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>라운딩관리 - 효자손실버케어센터</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Malgun Gothic", "맑은 고딕", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f3f3f3;
+    }
+
+    .app-wrapper {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #d0d0d0;
+      display: flex;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      width: 300px;
+      border-right: 1px solid #ddd;
+      padding-right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-box {
+      border: 1px solid #bbb;
+      padding: 6px 8px 8px;
+      background: #fafafa;
+    }
+
+    .panel-header {
+      font-size: 13px;
+      font-weight: bold;
+      text-align: center;
+      padding: 4px 0 6px;
+      border-bottom: 1px solid #d0d0d0;
+      margin-bottom: 6px;
+      background: #f0f0f0;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .info-row span.label {
+      width: 80px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .info-row span.value {
+      font-weight: 500;
+    }
+
+    .info-row .badge {
+      color: #c00;
+      font-weight: bold;
+      margin-left: 4px;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 12px;
+    }
+
+    .time-row select,
+    .time-row input {
+      font-size: 12px;
+      padding: 2px 4px;
+    }
+
+    .time-row button {
+      padding: 2px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid #aaa;
+      background: #fff;
+    }
+
+    .time-row button:hover {
+      background: #f0f0f0;
+    }
+
+    .mini-table-wrapper {
+      margin-top: 6px;
+      border: 1px solid #c0c0c0;
+      background: #fff;
+    }
+
+    .mini-table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 6px;
+      background: #f2f2f2;
+      border-bottom: 1px solid #d0d0d0;
+      font-size: 12px;
+    }
+
+    .mini-table-header span {
+      font-weight: bold;
+    }
+
+    .mini-table-header select,
+    .mini-table-header input {
+      font-size: 12px;
+      padding: 1px 3px;
+    }
+
+    .mini-table-header button {
+      font-size: 12px;
+      padding: 2px 6px;
+      cursor: pointer;
+      border: 1px solid #aaa;
+      background: #fff;
+    }
+
+    .mini-table-header button:hover {
+      background: #f0f0f0;
+    }
+
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      border: 1px solid #d0d0d0;
+      padding: 3px 4px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .mini-table th {
+      background: #f9f9f9;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .mini-table tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .mini-table tbody tr:hover {
+      background: #e8f4ff;
+      cursor: pointer;
+    }
+
+    /* RIGHT PANEL / CALENDAR */
+    .right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      border: 1px solid #bbb;
+      padding: 4px 6px;
+      background: #fafafa;
+      flex-wrap: wrap;
+    }
+
+    .calendar-header .btn-group button {
+      padding: 2px 6px;
+      font-size: 11px;
+      margin-right: 2px;
+      border: 1px solid #aaa;
+      background: #fdfdfd;
+      cursor: pointer;
+    }
+
+    .calendar-header .btn-group button:hover {
+      background: #e8f4ff;
+    }
+
+    .calendar-header .btn-group button.active {
+      background: #005ac8;
+      border-color: #004b9f;
+      color: white;
+      font-weight: bold;
+    }
+
+    .calendar-header .year-selector button {
+      padding: 0 4px;
+      border: 1px solid #aaa;
+      background: #fff;
+      margin: 0 1px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .calendar-header .year-selector button:hover {
+      background: #f0f0f0;
+    }
+
+    .calendar-header .year-selector span {
+      margin: 0 4px;
+      font-weight: bold;
+    }
+
+    .calendar-header .right-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+    }
+
+    .calendar-header .right-actions button {
+      font-size: 11px;
+      padding: 2px 6px;
+      border: 1px solid #aaa;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .calendar-header .right-actions button:hover {
+      background: #f0f0f0;
+    }
+
+    .calendar-header label {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    /* CALENDAR GRID */
+    .calendar-wrapper {
+      border: 1px solid #bbb;
+      background: #fff;
+      padding: 4px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid #bbb;
+      border-left: 1px solid #bbb;
+      font-size: 11px;
+    }
+
+    .calendar-day-header,
+    .calendar-cell {
+      border-right: 1px solid #bbb;
+      border-bottom: 1px solid #bbb;
+      min-height: 80px;
+      padding: 2px 3px;
+      position: relative;
+    }
+
+    .calendar-day-header {
+      background: #f3f3f3;
+      text-align: center;
+      font-weight: bold;
+      min-height: auto;
+      padding: 6px 3px;
+    }
+
+    .calendar-day-header.sunday {
+      color: #d40000;
+    }
+
+    .calendar-day-header.saturday {
+      color: #0044cc;
+    }
+
+    .calendar-cell .date-number {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .calendar-cell.sunday .date-number {
+      color: #d40000;
+    }
+
+    .calendar-cell.saturday .date-number {
+      color: #0044cc;
+    }
+
+    .calendar-cell .schedule-item {
+      margin-top: 14px;
+      padding: 2px 2px 2px 3px;
+      font-size: 10px;
+      line-height: 1.25;
+      border-radius: 2px;
+      border: 1px solid #e0e0e0;
+      background: #fff7f7;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .calendar-cell .schedule-item:hover {
+      background: #ffe8e8;
+      border-color: #c00;
+    }
+
+    .calendar-cell .schedule-item + .schedule-item {
+      margin-top: 2px;
+    }
+
+    .schedule-time {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .schedule-label {
+      margin-left: 4px;
+      color: #555;
+    }
+
+    .schedule-type {
+      font-size: 9px;
+      color: #666;
+      padding: 0 3px;
+      background: #f0f0f0;
+      border-radius: 2px;
+      margin-left: 2px;
+    }
+
+    .icon-delete {
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      font-size: 9px;
+      color: #c00;
+      cursor: pointer;
+    }
+
+    .icon-delete:hover {
+      color: #ff0000;
+      font-weight: bold;
+    }
+
+    .footer-note {
+      margin-top: 4px;
+      font-size: 10px;
+      color: #666;
+      text-align: right;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .action-buttons button {
+      flex: 1;
+      padding: 4px 8px;
+      font-size: 12px;
+      border: 1px solid #aaa;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .action-buttons button:hover {
+      background: #e8f4ff;
+    }
+
+    .action-buttons button.primary {
+      background: #005ac8;
+      color: white;
+      border-color: #004b9f;
+      font-weight: bold;
+    }
+
+    .action-buttons button.primary:hover {
+      background: #004b9f;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 6px;
+      background: #f9f9f9;
+      border: 1px solid #d0d0d0;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+
+    .stats-row span {
+      color: #333;
+    }
+
+    .stats-row span.highlight {
+      color: #005ac8;
+      font-weight: bold;
+    }
+
+    @media (max-width: 1024px) {
+      .app-wrapper {
+        flex-direction: column;
+      }
+      .left-panel {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- LEFT SIDE -->
+    <aside class="left-panel">
+      <!-- 센터 / 라운딩 정보 -->
+      <section class="panel-box">
+        <div class="panel-header">효자손실버케어센터 라운딩관리 [M0117]</div>
+
+        <div class="info-row">
+          <span class="label">담당 간호사</span>
+          <span class="value">김미영 <span class="badge">[15회 예정]</span></span>
+        </div>
+        <div class="info-row">
+          <span class="label">라운딩 구역</span>
+          <span class="value">A동 1층~3층</span>
+        </div>
+        <div class="info-row">
+          <span class="label">총 수급자 수</span>
+          <span class="value">32명</span>
+        </div>
+
+        <div class="time-row">
+          <span>라운딩시간</span>
+          <select>
+            <option>09:00</option>
+            <option>09:30</option>
+            <option>10:00</option>
+            <option>10:30</option>
+            <option>11:00</option>
+          </select>
+          ~
+          <select>
+            <option>09:30</option>
+            <option>10:00</option>
+            <option>10:30</option>
+            <option>11:00</option>
+            <option>11:30</option>
+          </select>
+          <select>
+            <option>30분</option>
+            <option>60분</option>
+            <option>90분</option>
+          </select>
+          <button>설정▼</button>
+        </div>
+
+        <div class="action-buttons">
+          <button class="primary">라운딩 등록</button>
+          <button>라운딩 수정</button>
+          <button>일괄 삭제</button>
+        </div>
+
+        <!-- 간호사 목록 -->
+        <div class="mini-table-wrapper" style="margin-top:8px;">
+          <div class="mini-table-header">
+            <span>담당 간호사</span>
+          </div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th style="width:40px;">순번</th>
+                <th>간호사명</th>
+                <th>담당구역</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>김미영</td>
+                <td>A동 1-3층</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>박수진</td>
+                <td>A동 4-6층</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>이정화</td>
+                <td>B동 1-3층</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>최영희</td>
+                <td>B동 4-6층</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="stats-row">
+          <span>이번 달 라운딩: <span class="highlight">48회</span></span>
+          <span>완료: <span class="highlight">32회</span></span>
+        </div>
+      </section>
+
+      <!-- 수급자 목록 -->
+      <section class="panel-box">
+        <div class="mini-table-header" style="margin-bottom:4px;">
+          <div>
+            <select>
+              <option>전체</option>
+              <option>A동</option>
+              <option>B동</option>
+            </select>
+            <select>
+              <option>수급자명</option>
+              <option>호실</option>
+            </select>
+          </div>
+          <div>
+            <input type="text" placeholder="검색" />
+            <button>검색</button>
+          </div>
+        </div>
+
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th style="width:35px;">순번</th>
+              <th>수급자명</th>
+              <th style="width:50px;">호실</th>
+              <th style="width:55px;">등급</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>강금순</td>
+              <td>101</td>
+              <td>1등급</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>김방주</td>
+              <td>102</td>
+              <td>2등급</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>김명용</td>
+              <td>103</td>
+              <td>1등급</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>김예승</td>
+              <td>104</td>
+              <td>3등급</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>김일경</td>
+              <td>105</td>
+              <td>2등급</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>김춘숙</td>
+              <td>201</td>
+              <td>1등급</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>박상자</td>
+              <td>202</td>
+              <td>2등급</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>노미애</td>
+              <td>203</td>
+              <td>1등급</td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td>류우현</td>
+              <td>204</td>
+              <td>3등급</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td>박송주</td>
+              <td>205</td>
+              <td>2등급</td>
+            </tr>
+            <tr>
+              <td>11</td>
+              <td>백유리</td>
+              <td>301</td>
+              <td>1등급</td>
+            </tr>
+            <tr>
+              <td>12</td>
+              <td>성명자</td>
+              <td>302</td>
+              <td>2등급</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </aside>
+
+    <!-- RIGHT SIDE -->
+    <main class="right-panel">
+      <header class="calendar-header">
+        <div class="btn-group">
+          <button class="active">라운딩일정</button>
+          <button>완료현황</button>
+          <button>통계</button>
+        </div>
+
+        <label>
+          <input type="checkbox" /> 완료된 라운딩 배경색 표시 [완료시 초록색 배경]
+        </label>
+
+        <div class="year-selector">
+          <button>&lt;</button>
+          <span>2025</span>
+          <button>&gt;</button>
+        </div>
+
+        <div class="btn-group">
+          <button>1월</button>
+          <button>2월</button>
+          <button class="active">3월</button>
+          <button>4월</button>
+          <button>5월</button>
+          <button>6월</button>
+          <button>7월</button>
+          <button>8월</button>
+          <button>9월</button>
+          <button>10월</button>
+          <button>11월</button>
+          <button>12월</button>
+        </div>
+
+        <div class="right-actions">
+          <button>전체삭제</button>
+          <button>출력인쇄</button>
+          <button>엑셀저장</button>
+          <button>라운딩양식</button>
+        </div>
+      </header>
+
+      <section class="calendar-wrapper">
+        <!-- Day headers -->
+        <div class="calendar-grid">
+          <div class="calendar-day-header sunday">일요일</div>
+          <div class="calendar-day-header">월요일</div>
+          <div class="calendar-day-header">화요일</div>
+          <div class="calendar-day-header">수요일</div>
+          <div class="calendar-day-header">목요일</div>
+          <div class="calendar-day-header">금요일</div>
+          <div class="calendar-day-header saturday">토요일</div>
+
+          <!-- WEEK 1 -->
+          <div class="calendar-cell"><span class="date-number">&nbsp;</span></div>
+          <div class="calendar-cell"><span class="date-number">&nbsp;</span></div>
+          <div class="calendar-cell"><span class="date-number">&nbsp;</span></div>
+          <div class="calendar-cell"><span class="date-number">1</span></div>
+          <div class="calendar-cell"><span class="date-number">2</span></div>
+          <div class="calendar-cell"><span class="date-number">3</span></div>
+          <div class="calendar-cell saturday"><span class="date-number">4</span></div>
+
+          <!-- WEEK 2 -->
+          <div class="calendar-cell sunday"><span class="date-number">5</span></div>
+          <div class="calendar-cell"><span class="date-number">6</span></div>
+          <div class="calendar-cell"><span class="date-number">7</span></div>
+          <div class="calendar-cell"><span class="date-number">8</span></div>
+          <div class="calendar-cell"><span class="date-number">9</span></div>
+          <div class="calendar-cell"><span class="date-number">10</span></div>
+          <div class="calendar-cell saturday"><span class="date-number">11</span></div>
+
+          <!-- WEEK 3 (샘플 라운딩 일정) -->
+          <div class="calendar-cell sunday">
+            <span class="date-number">12</span>
+          </div>
+          <div class="calendar-cell">
+            <span class="date-number">13</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">09:00~09:30</span></div>
+              <div class="schedule-label">강금순 (101호) <span class="schedule-type">건강체크</span></div>
+            </div>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">10:00~10:30</span></div>
+              <div class="schedule-label">김방주 (102호) <span class="schedule-type">투약관리</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell">
+            <span class="date-number">14</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">09:15~09:45</span></div>
+              <div class="schedule-label">김명용 (103호) <span class="schedule-type">건강체크</span></div>
+            </div>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">14:00~14:30</span></div>
+              <div class="schedule-label">김예승 (104호) <span class="schedule-type">상담</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell">
+            <span class="date-number">15</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">10:00~10:40</span></div>
+              <div class="schedule-label">김일경 (105호) <span class="schedule-type">건강체크</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell">
+            <span class="date-number">16</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">09:30~10:00</span></div>
+              <div class="schedule-label">김춘숙 (201호) <span class="schedule-type">투약관리</span></div>
+            </div>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">13:00~13:30</span></div>
+              <div class="schedule-label">박상자 (202호) <span class="schedule-type">건강체크</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell">
+            <span class="date-number">17</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">10:00~10:30</span></div>
+              <div class="schedule-label">노미애 (203호) <span class="schedule-type">상담</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell saturday"><span class="date-number">18</span></div>
+
+          <!-- WEEK 4 -->
+          <div class="calendar-cell sunday"><span class="date-number">19</span></div>
+          <div class="calendar-cell">
+            <span class="date-number">20</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">09:00~09:30</span></div>
+              <div class="schedule-label">류우현 (204호) <span class="schedule-type">건강체크</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell">
+            <span class="date-number">21</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">14:00~14:30</span></div>
+              <div class="schedule-label">박송주 (205호) <span class="schedule-type">투약관리</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell">
+            <span class="date-number">22</span>
+          </div>
+          <div class="calendar-cell">
+            <span class="date-number">23</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">10:30~11:00</span></div>
+              <div class="schedule-label">백유리 (301호) <span class="schedule-type">건강체크</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell"><span class="date-number">24</span></div>
+          <div class="calendar-cell saturday"><span class="date-number">25</span></div>
+
+          <!-- WEEK 5 -->
+          <div class="calendar-cell sunday"><span class="date-number">26</span></div>
+          <div class="calendar-cell">
+            <span class="date-number">27</span>
+            <div class="schedule-item">
+              <span class="icon-delete">✖</span>
+              <div><span class="schedule-time">09:00~09:30</span></div>
+              <div class="schedule-label">성명자 (302호) <span class="schedule-type">상담</span></div>
+            </div>
+          </div>
+          <div class="calendar-cell"><span class="date-number">28</span></div>
+          <div class="calendar-cell"><span class="date-number">29</span></div>
+          <div class="calendar-cell"><span class="date-number">30</span></div>
+          <div class="calendar-cell"><span class="date-number">31</span></div>
+          <div class="calendar-cell saturday"><span class="date-number">&nbsp;</span></div>
+        </div>
+      </section>
+      <div class="footer-note">※ 라운딩관리 시스템 - 효자손실버케어센터 | 간호사 라운딩 일정 및 관리</div>
+    </main>
+  </div>
+</body>
+</html>
+
